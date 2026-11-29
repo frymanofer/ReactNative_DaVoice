@@ -21,6 +21,10 @@ let lastUserText = '';
 export function noteCarUserText(text: string): void {
   lastUserText = text;
 }
+/** The text the agent was given this turn (the speech rewriter words the model's questions by it). */
+export function carUserText(): string {
+  return lastUserText;
+}
 
 import { getTTSLanguage } from '../tts';
 import carToolsJson from './carToolDefinitions.json'; // not "carTools.json": Metro resolves './carTools' to a .json before a .ts

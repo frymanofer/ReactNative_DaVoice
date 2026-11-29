@@ -1,0 +1,12 @@
+[
+  {"sentence": "How many levels?", "user": "Set fan speed.", "language": "en", "spoken": "What fan level would you like, from 1 to 7?"},
+  {"sentence": "How many levels?", "user": "Adjust the fan.", "language": "en", "spoken": "What fan level would you like, from 1 to 7?"},
+  {"sentence": "how many levels", "user": "Change the air flow speed", "language": "en", "spoken": "What fan level would you like, from 1 to 7?"},
+  {"sentence": "How many levels?", "user": "Change the volume.", "language": "en", "spoken": "What volume would you like, from 0 to 30?"},
+  {"sentence": "How many levels?", "user": "Make the music different", "language": "en", "spoken": "What volume would you like, from 0 to 30?"},
+  {"sentence": "How many levels?", "user": "Change it.", "language": "en", "spoken": "What level would you like?"},
+  {"sentence": "How many levels do you want to go up?", "user": "Set fan speed.", "language": "en", "spoken": null},
+  {"sentence": "What volume?", "user": "Set the volume.", "language": "en", "spoken": null},
+  {"sentence": "Quer aumentar ou diminuir a ventilação?", "user": "Muda o nível do ventilador.", "language": "pt-BR", "spoken": null},
+  {"sentence": "How many levels?", "user": "Set fan speed.", "language": "de", "spoken": null}
+]

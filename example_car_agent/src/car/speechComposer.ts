@@ -65,12 +65,23 @@ const FRIENDLY_OPENERS: Record<'en' | 'pt', string[]> = {
 // pt-BR model drops or garbles short sentences said alone ("Claro!", "Tranquei o carro."). Every pt sentence here was synthesized 5
 // times with the app's model and voice and understood 5/5 by speech-to-text; keep new ones at about six words and test them the same way.
 /** What the car says while a request takes a moment (Otto's "Entendido."). */
-const ACKS: Record<'en' | 'pt', string[]> = { en: ['Got it.', 'On it.', 'One moment.'], pt: ['Entendido, só um instante, por favor.', 'Só um instante, já vou fazer isso.', 'Pode deixar, só um instante, por favor.'] };
+const ACKS: Record<'en' | 'pt', string[]> = { en: ['Checking this, a moment please.', 'Let me check, one moment.', 'One moment, please.'], pt: ['Estou verificando, só um instante, por favor.', 'Um momento, por favor, estou verificando.', 'Estou conferindo, só um momento, por favor.'] };
 let ackVariant = 0;
 /** A short acknowledgement for a request that takes a moment, or null (Basic languages keep their own flow). */
 export function carAck(language: string): string | null {
   const lang = language === 'pt-BR' ? 'pt' : language === 'en' ? 'en' : null;
   return lang ? ACKS[lang][ackVariant++ % ACKS[lang].length] : null;
+}
+/**
+ * The model's own clarifying question, said clearly (2026-11-28 tester, I159): for "Set the fan speed" / "Change the volume" without a value
+ * the model asks "How many levels?" (from the fan tool's "changes it by some levels"; never trained). The driver hears what is really asked;
+ * the history keeps the model's text, so the answer ("Five", "Level 5", "Two levels up") is handled as before. Null: say it as it is.
+ */
+export function spokenModelQuestion(sentence: string, userText: string, language: string): string | null {
+  if (language !== 'en' || !/^\s*how\s+many\s+levels\s*\??\s*$/i.test(sentence)) return null;
+  if (/\b(fan|fans|blower|ventilation|air\s*flow|airflow|air)\b/i.test(userText)) return 'What fan level would you like, from 1 to 7?';
+  if (/\b(volume|sound|music|radio|audio|louder|quieter|loud|quiet)\b/i.test(userText)) return 'What volume would you like, from 0 to 30?';
+  return 'What level would you like?';
 }
 /** The closing line for an action that ran, or null. */
 function friendlyTail(a: CarTurnAction, lang: 'en' | 'pt', driving = false): string | null {
@@ -252,7 +263,7 @@ function merged(run: CarTurnAction[], pt: boolean, friendly: boolean, driving = 
 }
 
 /** One action that ran, said with ONE friendly phrase (2026-11-25: opener + sentence + closing line made every reply long): every other
- * time its closing line when it has one, else a warm opener (none when the car already said "Got it."). */
+ * time its closing line when it has one, else a warm opener (none when the car already said "Checking this, a moment please."). */
 function friendlyOne(a: CarTurnAction, lang: 'en' | 'pt', acked: boolean, driving = false): string {
   const v = variant++;
   const tail = v % 2 === 0 ? friendlyTail(a, lang, driving) : null;

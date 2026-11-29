@@ -103,10 +103,10 @@ import { deleteUnusedModelFiles } from './src/local_llm/ModelManager';
 import { LOCAL_LLM_CAR_TOOLS, LOCAL_LLM_LAYER2, LOCAL_LLM_LAYER2_MODEL } from './src/local_llm/constants';
 import { DEFAULT_CONFIDENCE, type ConfidenceSettings, type TurnConfidence, type TurnOutcome } from './src/local_llm/confidence';
 import ConfidenceControls from './src/redesign/ConfidenceControls';
-import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, pendingOfferCalls } from './src/car/speechComposer';
+import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, pendingOfferCalls, spokenModelQuestion } from './src/car/speechComposer';
 import { carTurnInput, noteCarReply, noteCarSpoken } from './src/car/followUp';
 
-/** How long a car request may take before the car says "Got it." (Otto's "Entendido."). */
+/** How long a car request may take before the car says "Checking this, a moment please." (Otto's "Entendido."). */
 const CAR_ACK_AFTER_MS = 1200;
 /** The same words this soon after the microphone came back are dropped as the recognizer's repeat (ms). */
 const SAME_WORDS_ECHO_MS = 1500;
@@ -129,7 +129,7 @@ import AgentLoadingScreen from './src/redesign/AgentLoadingScreen';
 import CarAgentScreen from './src/redesign/CarAgentScreen';
 import { WithSettingsGear } from './src/redesign/SettingsGear';
 import { setSpeakerGate } from './src/speaker_verification/currentSpeaker';
-import { CAR_TOOL_NAMES, carTools, noteCarUserText } from './src/car/carTools';
+import { CAR_TOOL_NAMES, carTools, carUserText, noteCarUserText } from './src/car/carTools';
 import { getCarState } from './src/car/CarState';
 
 /** Music or the radio is playing (not muted): "stop" means the music (src/car/followUp.ts). */
@@ -549,7 +549,10 @@ function App(): React.JSX.Element {
         : selectedAppModeRef.current === 'local_ai_chat' && currentLocalDemo() === 'car' && isBareDone(sentence)
         ? DID_NOT_CATCH[appLanguageRef.current] ?? basicMessage(appLanguageRef.current ?? 'en', 'didNotCatch') ?? DID_NOT_CATCH.en
         // Basic language: a sentence the model said in Portuguese becomes "say it again?" in the user's language
-        : (selectedAppModeRef.current === 'local_ai_chat' && currentLocalDemo() === 'car' && basicReplyFix(sentence, appLanguageRef.current ?? 'en')) || sentence,
+        : (selectedAppModeRef.current === 'local_ai_chat' && currentLocalDemo() === 'car' && basicReplyFix(sentence, appLanguageRef.current ?? 'en'))
+        // the model's "How many levels?" said as the real question (speech only; the history keeps the model's text)
+        || (selectedAppModeRef.current === 'local_ai_chat' && currentLocalDemo() === 'car' && spokenModelQuestion(sentence, carUserText(), appLanguageRef.current ?? 'en'))
+        || sentence,
     );
     return () => setAIChatSentenceRewriter(null);
   }, []);
@@ -1586,7 +1589,7 @@ function App(): React.JSX.Element {
         appComposedSentencesRef.current = new Set();
         let heldSpeech = '';
         const composeSpeech = currentLocalDemo() === 'car';
-        // Like VW's Otto ("Entendido."): a request that takes a moment gets a short "Got it." so the driver is not left in silence.
+        // Like VW's Otto ("Entendido."): a request that takes a moment gets a short "Checking this, a moment please." so the driver is not left in silence.
         // Nothing is said when anything else was said first (a reply, a filler) or the request ended (ignored speech ends at once).
         let acked = false;
         let saidFiller = false;

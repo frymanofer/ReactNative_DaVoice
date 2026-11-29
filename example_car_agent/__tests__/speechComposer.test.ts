@@ -1,5 +1,6 @@
-import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, noteCarSay, pendingOfferCalls, resetSpeechVariant, spokenSay } from '../src/car/speechComposer';
+import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, noteCarSay, pendingOfferCalls, resetSpeechVariant, spokenModelQuestion, spokenSay } from '../src/car/speechComposer';
 import spokenCases from './fixtures/spoken_say.json';
+import modelQuestionCases from './fixtures/model_questions.json';
 
 const run = (says: Array<[string, string, boolean?, Record<string, unknown>?]>, text: string, lang = 'en', acked = false) => {
   beginCarTurn();
@@ -66,7 +67,7 @@ describe('a friendlier voice (2026-11-21, "more like Otto")', () => {
       'Deixei mais quente: subi o ar dois graus e liguei o aquecimento do banco no médio.', 'pt-BR'))
       .toBe('Deixei mais quente: subi o ar dois graus e liguei o aquecimento do banco no médio. Já já o carro fica mais quentinho.');
   });
-  it('after "Got it." there is no second opener', () => {
+  it('after "Checking this, a moment please." there is no second opener', () => {
     expect(run([['navigate_to', 'Navigating to home: about 24 minutes, 18 km.']], 'Navigating to home: about 24 minutes, 18 km.', 'en', true))
       .toBe("Navigating home: about 24 minutes, 18 km. Let's go!");
   });
@@ -86,8 +87,16 @@ describe('a friendlier voice (2026-11-21, "more like Otto")', () => {
 describe('acknowledgement while a request takes a moment', () => {
   it('rotates; tuned languages only', () => {
     resetSpeechVariant();
-    expect([carAck('en'), carAck('en'), carAck('pt-BR')]).toEqual(['Got it.', 'On it.', 'Pode deixar, só um instante, por favor.']);
+    expect([carAck('en'), carAck('en'), carAck('pt-BR')]).toEqual(['Checking this, a moment please.', 'Let me check, one moment.', 'Estou conferindo, só um momento, por favor.']);
     expect(carAck('de')).toBeNull();
+  });
+});
+
+// The model's "How many levels?" said as the real question (2026-11-28, I159); same cases as the Flutter / Kotlin / Swift apps.
+describe("the model's clarifying question as spoken", () => {
+  const cases = modelQuestionCases as { sentence: string; user: string; language: string; spoken: string | null }[];
+  it.each(cases)('$sentence ($user, $language)', ({ sentence, user, language, spoken }) => {
+    expect(spokenModelQuestion(sentence, user, language)).toBe(spoken);
   });
 });
 
