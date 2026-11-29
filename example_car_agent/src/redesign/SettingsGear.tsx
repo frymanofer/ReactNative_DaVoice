@@ -3,7 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import ConversationSettingsPanel from '../conversation/ConversationSettingsPanel';
 import type { ConversationSettings } from '../conversation/settings';
 import { PrimaryButton, SecondaryButton, statusBarHeight } from './chrome';
-import { C, F } from './theme';
+import { C, currentSkin, F, themedStyles, type SkinName } from './theme';
+import SkinPicker from './SkinPicker';
+import { setSkin } from './skinStore';
 import { GearIcon } from './icons';
 import PrivacyPolicyLink from './PrivacyPolicyLink';
 
@@ -25,6 +27,7 @@ export default function SettingsGear({
   // a draft: nothing changes in the app until Save
   const [draft, setDraft] = useState<ConversationSettings>(value);
   const dirty = JSON.stringify(draft) !== JSON.stringify(value);
+  const [draftSkin, setDraftSkin] = useState<SkinName>(currentSkin());
   const { height: windowHeight } = useWindowDimensions();
   const sb = statusBarHeight();
   return (
@@ -35,6 +38,7 @@ export default function SettingsGear({
         hitSlop={8}
         onPress={() => {
           setDraft(value);
+          setDraftSkin(currentSkin());
           setOpen(true);
         }}
         style={[styles.gear, { top: sb + 10 }]}>
@@ -49,9 +53,12 @@ export default function SettingsGear({
                 value={draft}
                 onChange={setDraft}
                 wakePhrase={wakePhrase}
-                theme={{ text: C.text, text2: C.text2, accent: C.mint, selectedBg: '#1C4636', control: C.carbon, controlBorder: C.controlBorder, fontMedium: F.medium, fontBold: F.bold }}
+                theme={{ text: C.text, text2: C.text2, accent: C.mint, selectedBg: C.selectedBg, control: C.carbon, controlBorder: C.controlBorder, fontMedium: F.medium, fontBold: F.bold }}
               />
               <Text style={styles.note}>The model and local confidence settings are on the car screen (the gear at its top).</Text>
+              <View style={styles.divider} />
+              <Text style={styles.title}>SKIN</Text>
+              <SkinPicker value={draftSkin} onChange={setDraftSkin} />
               <View style={styles.divider} />
               <Text style={styles.title}>ABOUT</Text>
               <PrivacyPolicyLink />
@@ -60,10 +67,11 @@ export default function SettingsGear({
               <SecondaryButton label="Cancel" onPress={() => setOpen(false)} style={{ flex: 1 }} />
               <PrimaryButton
                 label="Save"
-                disabled={!dirty}
+                disabled={!dirty && draftSkin === currentSkin()}
                 onPress={() => {
-                  onChange(draft);
+                  if (dirty) onChange(draft);
                   setOpen(false);
+                  if (draftSkin !== currentSkin()) setSkin(draftSkin);
                 }}
                 style={{ flex: 1 }}
               />
@@ -75,7 +83,7 @@ export default function SettingsGear({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   gear: {
     position: 'absolute',
     right: 12,
@@ -106,7 +114,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: F.bold, fontSize: 11, letterSpacing: 2, color: C.mint },
   note: { fontFamily: F.medium, fontSize: 12, color: C.text2 },
   divider: { height: 1, backgroundColor: C.titanium, marginVertical: 4 },
-});
+}));
 
 // A wrapper so App.tsx can put the gear over any screen.
 export function WithSettingsGear({ children, ...gear }: React.ComponentProps<typeof SettingsGear> & { children: React.ReactNode }) {

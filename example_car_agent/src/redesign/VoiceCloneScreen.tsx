@@ -10,7 +10,7 @@ import {
   type DimensionValue,
 } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { C, F, LIFT, MESSAGE_CARD } from './theme';
+import { C, F, LIFT, MESSAGE_CARD, themedStyles, tint, primaryTint } from './theme';
 import { BackSquare, Footer, Heading, PanelScreen, PrimaryButton, SecondaryButton, SectionLabel } from './chrome';
 
 type Source = 'mic' | 'file';
@@ -319,7 +319,7 @@ export default function VoiceCloneScreen(p: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   heading: { paddingBottom: 12 },
   scroll: { flex: 1, minHeight: 0 },
   body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12, gap: 18 },
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     backgroundColor: C.tile,
   },
-  segmentOn: { borderWidth: 2, borderColor: C.mint, backgroundColor: '#1C4636', boxShadow: '0 0 14px rgba(16, 185, 129, 0.55)' },
+  segmentOn: { borderWidth: 2, borderColor: C.mint, backgroundColor: C.selectedBg, boxShadow: `0 0 14px ${primaryTint(0.55)}` },
   segmentOff: { borderWidth: 1, borderColor: C.tileBorder, boxShadow: LIFT },
   segmentText: { fontFamily: F.semibold, fontSize: 15, color: C.text },
   segmentTextOn: { fontFamily: F.bold, color: '#FFFFFF' },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: 'rgba(52, 211, 153, 0.45)',
+    borderColor: tint(0.45),
     backgroundColor: MESSAGE_CARD,
     boxShadow: LIFT,
   },
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   meterRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 },
   clock: { fontFamily: F.bold, fontSize: 18, color: C.tag, minWidth: 44 },
   clockOn: { color: C.mintLight },
-  levelTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#18211E', borderWidth: 1, borderColor: '#2C3432', overflow: 'hidden' },
+  levelTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#18211E', borderWidth: 1, borderColor: C.l1, overflow: 'hidden' },
   levelFill: { height: '100%', borderRadius: 5, backgroundColor: C.mint },
   levelClipping: { backgroundColor: C.warning },
   record: {
@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#2C3432',
-    backgroundColor: '#121A17',
+    borderColor: C.l1,
+    backgroundColor: C.s1,
   },
   sampleLabel: { fontFamily: F.bold, fontSize: 10, letterSpacing: 10 * 0.12, color: C.mint },
   sampleText: { fontFamily: F.medium, fontSize: 13, lineHeight: 18, color: C.text },
@@ -459,4 +459,4 @@ const styles = StyleSheet.create({
   },
   errorText: { fontFamily: F.semibold, fontSize: 13, lineHeight: 18, color: C.warning2, textAlign: 'center' },
   footer: { marginTop: 0, paddingTop: 12 },
-});
+}));

@@ -128,6 +128,14 @@ import WakeWordScreen from './src/redesign/WakeWordScreen';
 import AgentLoadingScreen from './src/redesign/AgentLoadingScreen';
 import CarAgentScreen from './src/redesign/CarAgentScreen';
 import { WithSettingsGear } from './src/redesign/SettingsGear';
+import { useSkin } from './src/redesign/theme';
+import { loadSavedSkin } from './src/redesign/skinStore';
+import StartupScreen from './src/redesign/StartupScreen';
+
+/** How long the Purple Blue startup screen shows at least (ms). */
+const STARTUP_SCREEN_MS = 2600;
+/** ...and at most (ms), even if the emblem is slow to draw. */
+const STARTUP_SCREEN_MAX_MS = 6000;
 import { setSpeakerGate } from './src/speaker_verification/currentSpeaker';
 import { CAR_TOOL_NAMES, carTools, carUserText, noteCarUserText } from './src/car/carTools';
 import { getCarState } from './src/car/CarState';
@@ -210,6 +218,18 @@ const LOCAL_LLM_DEMO_LICENSE =
 let calledOnce = false;
 
 function App(): React.JSX.Element {
+  // The skin (src/redesign/theme.ts): every screen redraws when it changes; the saved one is read once at startup.
+  const skin = useSkin();
+  // Purple Blue opens with its startup screen (StartupScreen.tsx) over the app while it starts: until the saved skin is known
+  // and for at least STARTUP_SCREEN_MS. Display only: the app starts underneath as before.
+  const [startupShown, setStartupShown] = useState(true);
+  const startupEmblemShown = useRef<() => void>(() => {});
+  useEffect(() => {
+    // the saved skin is known, the emblem is drawn and the minimum time is over (at most STARTUP_SCREEN_MAX_MS)
+    const emblem = new Promise<void>((r) => (startupEmblemShown.current = r));
+    const shown = Promise.all([loadSavedSkin(), emblem, new Promise((r) => setTimeout(r, STARTUP_SCREEN_MS))]);
+    Promise.race([shown, new Promise((r) => setTimeout(r, STARTUP_SCREEN_MAX_MS))]).then(() => setStartupShown(false));
+  }, []);
   // true: shared TTS2 model; false: per-speaker models, reloaded on voice changes.
   const useTTS2Only = useRef(false);
   const [isFlashing, setIsFlashing] = useState(false);
@@ -3387,14 +3407,27 @@ function App(): React.JSX.Element {
   const screen = renderScreen();
   // no gear on the car screen (it has one, with the model settings too) or while the microphone records a voice sample or clone
   const carScreenShown = shouldShowFullAIChatScreen && selectedAppModeRef.current === 'local_ai_chat' && localDemo === 'car';
-  if (carScreenShown || showSVStatusScreen || showVoiceCloneScreen) return screen;
+  const withStartup = (node: React.ReactNode) =>
+    startupShown && skin === 'purpleBlue' ? (
+      <View style={{ flex: 1 }}>
+        {node}
+        <StartupScreen onReady={() => startupEmblemShown.current()} />
+      </View>
+    ) : (
+      node
+    );
+  if (carScreenShown || showSVStatusScreen || showVoiceCloneScreen) return <>{withStartup(screen)}</>;
   return (
-    <WithSettingsGear
-      value={conversationSettings}
-      onChange={(next) => applyConversationSettings(next, { save: true, audio: true })}
-      wakePhrase={wakeWords}>
-      {screen}
-    </WithSettingsGear>
+    <>
+      {withStartup(
+        <WithSettingsGear
+          value={conversationSettings}
+          onChange={(next) => applyConversationSettings(next, { save: true, audio: true })}
+          wakePhrase={wakeWords}>
+          {screen}
+        </WithSettingsGear>,
+      )}
+    </>
   );
 }
 

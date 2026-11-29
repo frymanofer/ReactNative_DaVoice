@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import type { ChatTemplate, LocalLLMModelConfig, ModelId } from './types';
-import { C, F, PANEL_GRADIENT, PRIMARY_GRADIENT } from '../redesign/theme';
+import { C, F, PANEL_GRADIENT, PRIMARY_GRADIENT, themedStyles } from '../redesign/theme';
 import {
   CHAT_TEMPLATE_PRESETS,
   ChatTemplatePresetId,
@@ -367,7 +367,7 @@ export default function ModelPicker({ visible, isBusy = false, onClose, onModelS
 }
 
 // Colours and fonts of the car agent's design (src/redesign/theme.ts): each weight is its own font family, so no fontWeight.
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.6)', justifyContent: 'flex-end' },
   sheet: {
     maxHeight: '88%',
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     borderWidth: 1.5,
     borderBottomWidth: 0,
-    borderColor: '#2C3432',
+    borderColor: C.l1,
     paddingHorizontal: 16,
     paddingTop: 18,
     paddingBottom: 32,
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     borderColor: C.tileBorder,
     backgroundColor: C.tile,
   },
-  modelRowSelected: { borderWidth: 2, borderColor: C.mint, backgroundColor: '#1C4636' },
+  modelRowSelected: { borderWidth: 2, borderColor: C.mint, backgroundColor: C.selectedBg },
   modelInfo: { flex: 1, paddingRight: 8 },
   modelName: { fontFamily: F.bold, color: '#FFFFFF', fontSize: 16 },
   modelMeta: { fontFamily: F.regular, color: C.text2, fontSize: 12, marginTop: 3 },
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   addButtonText: { fontFamily: F.bold, color: '#FFFFFF', fontSize: 15 },
-  form: { marginTop: 4, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#2C3432', backgroundColor: '#121A17' },
+  form: { marginTop: 4, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: C.l1, backgroundColor: C.s1 },
   formTitle: { fontFamily: F.bold, color: '#FFFFFF', fontSize: 17, marginBottom: 8 },
   label: { fontFamily: F.bold, color: C.tag, fontSize: 11, letterSpacing: 0.9, marginTop: 10, marginBottom: 5 },
   input: {
@@ -454,12 +454,12 @@ const styles = StyleSheet.create({
     borderColor: C.controlBorder,
     backgroundColor: C.carbon,
   },
-  chipSelected: { borderColor: C.mint, backgroundColor: '#1C4636' },
+  chipSelected: { borderColor: C.mint, backgroundColor: C.selectedBg },
   chipText: { fontFamily: F.semibold, color: '#FFFFFF', fontSize: 13 },
   toggleChip: { marginTop: 10, alignSelf: 'flex-start' },
   hint: { fontFamily: F.regular, color: C.text2, fontSize: 12, marginTop: 6 },
   errorText: { fontFamily: F.semibold, color: C.warning2, fontSize: 13, marginTop: 10 },
   formActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 14 },
   formButton: { paddingHorizontal: 16, paddingVertical: 10 },
-  saveButton: { borderColor: C.mint, backgroundColor: '#1C4636' },
-});
+  saveButton: { borderColor: C.mint, backgroundColor: C.selectedBg },
+}));

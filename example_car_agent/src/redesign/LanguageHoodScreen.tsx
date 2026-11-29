@@ -13,8 +13,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { C, DESIGN_WIDTH, F, PRIMARY_GRADIENT } from './theme';
+import { C, DESIGN_WIDTH, F, PRIMARY_GRADIENT, themedStyles, tint, primaryTint, useSkin } from './theme';
 import { CheckIcon, DownloadIcon } from './icons';
+import LanguagePurpleBlue from './LanguagePurpleBlue';
 
 const HOOD = require('../../assets/images/redesign/hood_background_B.jpg');
 const HOOD_ASPECT = 996 / 572;
@@ -35,13 +36,13 @@ export type HoodLanguage = {
 
 const tunedLabel = (l: HoodLanguage) => (l.tuned === undefined ? '' : l.tuned ? ' · Tuned' : ' · Basic');
 
-type Props = {
+export type LanguageScreenProps = {
   languages: HoodLanguage[];
   defaultId: string;
   onInstall: (id: string) => void;
 };
 
-export default function LanguageHoodScreen({ languages, defaultId, onInstall }: Props) {
+function LanguageHoodGreen({ languages, defaultId, onInstall }: LanguageScreenProps) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const [picked, setPicked] = useState(
     languages.some((l) => l.id === defaultId) ? defaultId : languages[0]?.id,
@@ -155,7 +156,7 @@ export default function LanguageHoodScreen({ languages, defaultId, onInstall }: 
                 borderRadius: d(76),
                 borderWidth: 1.5,
                 borderStyle: 'dashed',
-                borderColor: 'rgba(110, 231, 183, 0.55)',
+                borderColor: tint(0.55),
                 transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
               }}
             />
@@ -165,7 +166,7 @@ export default function LanguageHoodScreen({ languages, defaultId, onInstall }: 
                 StyleSheet.absoluteFill,
                 {
                   borderRadius: d(66),
-                  boxShadow: '0 0 26px rgba(52, 211, 153, 0.9), 0 0 56px rgba(16, 185, 129, 0.5)',
+                  boxShadow: `0 0 26px ${tint(0.9)}, 0 0 56px ${primaryTint(0.5)}`,
                   opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
                 },
               ]}
@@ -174,7 +175,7 @@ export default function LanguageHoodScreen({ languages, defaultId, onInstall }: 
               style={[
                 StyleSheet.absoluteFill,
                 styles.engineFace,
-                { borderRadius: d(66), boxShadow: 'inset 0 0 20px rgba(16, 185, 129, 0.42)' },
+                { borderRadius: d(66), boxShadow: `inset 0 0 20px ${primaryTint(0.42)}` },
               ]}>
               <Text style={[styles.engineEyebrow, { fontSize: d(9), letterSpacing: d(9) * 0.2 }]}>SELECTED</Text>
               <Text style={[styles.engineCode, { fontSize: d(24), letterSpacing: d(24) * 0.03 }]}>{current.code}</Text>
@@ -278,7 +279,7 @@ export default function LanguageHoodScreen({ languages, defaultId, onInstall }: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: C.bg, overflow: 'hidden' },
   title: { fontFamily: F.extrabold, color: C.text, textAlign: 'center' },
   subtitle: { fontFamily: F.regular, color: C.mintLight, textAlign: 'center' },
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
   engineCode: {
     fontFamily: F.extrabold,
     color: C.text,
-    textShadowColor: 'rgba(52, 211, 153, 0.9)',
+    textShadowColor: tint(0.9),
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
   },
@@ -316,7 +317,7 @@ const styles = StyleSheet.create({
     borderColor: C.mint,
     // Opaque: the image has a language list painted under the rack.
     backgroundColor: '#070C0A',
-    boxShadow: '0 0 18px rgba(16, 185, 129, 0.35), 0 12px 30px rgba(0, 0, 0, 0.6)',
+    boxShadow: `0 0 18px ${primaryTint(0.35)}, 0 12px 30px rgba(0, 0, 0, 0.6)`,
   },
   rackListWrap: { flex: 1, minWidth: 0 },
   tile: {
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     borderColor: C.mint,
     borderWidth: 2,
     experimental_backgroundImage: 'linear-gradient(180deg, #1F5A44 0%, #174433 100%)',
-    boxShadow: '0 0 14px rgba(16, 185, 129, 0.6)',
+    boxShadow: `0 0 14px ${primaryTint(0.6)}`,
   },
   tileOff: {
     borderColor: C.tileBorder,
@@ -363,7 +364,12 @@ const styles = StyleSheet.create({
     experimental_backgroundImage: PRIMARY_GRADIENT,
     borderWidth: 1,
     borderColor: C.mintLight,
-    boxShadow: '0 0 26px rgba(16, 185, 129, 0.65)',
+    boxShadow: `0 0 26px ${primaryTint(0.65)}`,
   },
   primaryText: { fontFamily: F.extrabold, fontSize: 17, color: C.onPrimary, flexShrink: 1 },
-});
+}));
+
+/** The language screen in the current skin: Purple Blue from its design (LanguagePurpleBlue.tsx), green as before. */
+export default function LanguageHoodScreen(p: LanguageScreenProps) {
+  return useSkin() === 'purpleBlue' ? <LanguagePurpleBlue {...p} /> : <LanguageHoodGreen {...p} />;
+}

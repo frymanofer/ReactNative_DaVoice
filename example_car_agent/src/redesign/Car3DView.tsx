@@ -3,17 +3,17 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import RNFS from 'react-native-fs';
 import { getCarActions, getCarState, onCarChange } from '../car/CarState';
-import { C, F } from './theme';
+import { C, F, themedStyles, useSkin } from './theme';
 
 // The 3D car (assets/car3d/car3d_viewer.html, three.js) in a WebView. Display only: it reads CarState and never changes it.
 // Protocol: the viewer posts {type:'ready'}; then every onCarChange sends {type:'state', state, lastAction}.
-const SOURCE =
-  Platform.OS === 'android'
-    ? { uri: 'file:///android_asset/car3d_viewer.html' }
-    : { uri: `file://${RNFS.MainBundlePath}/car3d_viewer.html` };
+// Purple Blue loads the designer's blue viewer (Skin Puple Blue/3d/car3d_viewer_blue.html, same messages; it has no pause).
+const viewerSource = (file: string) =>
+  Platform.OS === 'android' ? { uri: `file:///android_asset/${file}` } : { uri: `file://${RNFS.MainBundlePath}/${file}` };
 
 /** paused: no rendering at all (set while the agent works: the model needs every CPU core; measured 2026-11-23, Pixel 8). */
 export default function Car3DView({ children, paused = false }: { children?: React.ReactNode; paused?: boolean }) {
+  const skin = useSkin();
   const web = useRef<WebView>(null);
   const ready = useRef(false);
   const sentActionId = useRef<number | null>(null);
@@ -60,7 +60,8 @@ export default function Car3DView({ children, paused = false }: { children?: Rea
     <View style={styles.root} onTouchStart={() => setTouched(true)}>
       <WebView
         ref={web}
-        source={SOURCE}
+        key={skin}
+        source={viewerSource(skin === 'purpleBlue' ? 'car3d_viewer_blue.html' : 'car3d_viewer.html')}
         originWhitelist={['*']}
         allowFileAccess
         allowingReadAccessToURL={Platform.OS === 'ios' ? `file://${RNFS.MainBundlePath}` : undefined}
@@ -95,7 +96,7 @@ export default function Car3DView({ children, paused = false }: { children?: Rea
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, overflow: 'hidden', backgroundColor: C.bg },
   web: { flex: 1, backgroundColor: C.bg },
   loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
@@ -108,8 +109,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#1F2B27',
+    borderColor: C.border,
     backgroundColor: 'rgba(8, 13, 11, 0.7)',
   },
   hintText: { fontFamily: F.regular, fontSize: 11, color: C.text2 },
-});
+}));

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
-import { C, F, LIFT, MESSAGE_CARD } from './theme';
+import { C, F, LIFT, MESSAGE_CARD, themedStyles, tint, primaryTint, useSkin } from './theme';
+import SignaturePurpleBlue from './SignaturePurpleBlue';
 import { Heading, PanelScreen } from './chrome';
 
-type Props = {
+export type SignatureScreenProps = {
   collected: number;
   target: number;
   /** What the user reads aloud: one sentence per sample, shown one after the other. */
@@ -15,7 +16,7 @@ const SIZE = 132;
 const R = 56;
 const CIRC = 2 * Math.PI * R;
 
-export default function SignatureScreen({ collected, target, sentences }: Props) {
+function SignatureGreen({ collected, target, sentences }: SignatureScreenProps) {
   const total = Math.max(1, target);
   const done = Math.max(0, Math.min(total, collected));
   const finished = done >= total;
@@ -68,10 +69,10 @@ export default function SignatureScreen({ collected, target, sentences }: Props)
             style={[
               styles.dot,
               i < done
-                ? { backgroundColor: C.mint, boxShadow: '0 0 6px rgba(52, 211, 153, 0.7)' }
+                ? { backgroundColor: C.mint, boxShadow: `0 0 6px ${tint(0.7)}` }
                 : i === done
                   ? { backgroundColor: C.mintPale }
-                  : { backgroundColor: '#26322E' },
+                  : { backgroundColor: C.s3 },
             ]}
           />
         ))}
@@ -112,7 +113,7 @@ export default function SignatureScreen({ collected, target, sentences }: Props)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   heading: { paddingBottom: 14 },
   // The sentence is the screen's main message: the brightest card, the largest text.
   card: {
@@ -141,10 +142,15 @@ const styles = StyleSheet.create({
     borderRadius: (SIZE - 32) / 2,
     borderWidth: 1,
     borderColor: C.olive,
-    experimental_backgroundImage: 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(13, 18, 16, 0) 70%)',
+    experimental_backgroundImage: `radial-gradient(circle, ${primaryTint(0.16)} 0%, rgba(13, 18, 16, 0) 70%)`,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   listening: { fontFamily: F.semibold, fontSize: 12, color: C.mint },
-});
+}));
+
+/** The signature screen in the current skin: Purple Blue from its design (SignaturePurpleBlue.tsx), green as before. */
+export default function SignatureScreen(p: SignatureScreenProps) {
+  return useSkin() === 'purpleBlue' ? <SignaturePurpleBlue {...p} /> : <SignatureGreen {...p} />;
+}

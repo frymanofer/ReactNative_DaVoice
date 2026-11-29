@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 
 import type { CarAction, CarState, Seat } from '../car/CarState';
 import type { Pos } from '../car/positions';
 import { resolve } from '../car/positions';
-import { C } from './theme';
+import { C, tint } from './theme';
 
 // Top-down car in the design's 260 × 460 viewBox (redesign/source/Car.dc.html), front at the top: the left of the
 // drawing is the car's left side.
@@ -38,7 +38,7 @@ const AMBIENT: [RegExp, string][] = [
   [/blue|azul/i, '#60A5FA'],
   [/red|vermelh/i, '#F87171'],
   [/purple|violet|roxo|lilás|lilas/i, '#C084FC'],
-  [/green|verde/i, '#34D399'],
+  [/green|verde/i, C.mint],
   [/orange|laranja/i, '#FB923C'],
   [/pink|rosa/i, '#F472B6'],
   [/yellow|amarel/i, '#FACC15'],
@@ -144,7 +144,7 @@ export default function CarDrawing({ state: s, latest, width }: { state: CarStat
     const vent = s.seatVentilation[seat];
     if (heat && heat !== 'off') return `rgba(245, 158, 11, ${LEVEL_ALPHA[heat] ?? 0.6})`;
     if (vent && vent !== 'off') return `rgba(96, 165, 250, ${LEVEL_ALPHA[vent] ?? 0.5})`;
-    return '#26322E';
+    return C.s3;
   };
 
   const wheelX = steering === 'right' ? 164 : 96;
@@ -192,7 +192,7 @@ export default function CarDrawing({ state: s, latest, width }: { state: CarStat
 
         <Path
           d="M70 40 Q130 22 190 40 L192 116 L68 116 Z"
-          fill={s.frunk === 'open' ? 'rgba(52, 211, 153, 0.22)' : 'none'}
+          fill={s.frunk === 'open' ? tint(0.22) : 'none'}
           stroke={s.frunk === 'open' ? C.mint : C.titanium}
           strokeWidth={1.6}
         />
@@ -205,7 +205,7 @@ export default function CarDrawing({ state: s, latest, width }: { state: CarStat
           </G>
         )}
 
-        <Rect x={64} y={162} width={132} height={162} rx={14} fill="#0A100E" stroke={ambient ?? '#2C3331'} strokeWidth={ambient ? 3 : 1} />
+        <Rect x={64} y={162} width={132} height={162} rx={14} fill="#0A100E" stroke={ambient ?? C.l2} strokeWidth={ambient ? 3 : 1} />
         {s.airflow === 'face' && s.fan >= 5 && (
           <G stroke="#7DD3FC" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeDasharray="3 4">
             <Path d="M96 166 L96 188" />
@@ -222,7 +222,7 @@ export default function CarDrawing({ state: s, latest, width }: { state: CarStat
           width={32}
           height={104}
           rx={8}
-          fill={roof === 'open' ? 'rgba(52, 211, 153, 0.12)' : 'rgba(30, 60, 50, 0.75)'}
+          fill={roof === 'open' ? tint(0.12) : 'rgba(30, 60, 50, 0.75)'}
           stroke={roof === 'close' ? C.titanium : C.mint}
           strokeWidth={1.5}
           strokeDasharray={roof === 'tilt' ? '4 3' : undefined}
@@ -264,11 +264,11 @@ export default function CarDrawing({ state: s, latest, width }: { state: CarStat
         )}
         <Path
           d="M68 356 L192 356 L196 420 Q130 440 64 420 Z"
-          fill={s.trunk === 'open' ? 'rgba(52, 211, 153, 0.22)' : 'none'}
+          fill={s.trunk === 'open' ? tint(0.22) : 'none'}
           stroke={s.trunk === 'open' ? C.mint : C.titanium}
           strokeWidth={1.8}
         />
-        <Rect x={47} y={370} width={7} height={16} rx={2} fill={s.chargePort === 'open' ? C.mint : '#2C3331'} />
+        <Rect x={47} y={370} width={7} height={16} rx={2} fill={s.chargePort === 'open' ? C.mint : C.l2} />
         {locked && (
           <G>
             <Rect x={120} y={384} width={20} height={16} rx={3} fill={C.mint} />

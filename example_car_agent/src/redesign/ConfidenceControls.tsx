@@ -7,7 +7,7 @@ import {
   snapThreshold,
   type ConfidenceSettings,
 } from '../local_llm/confidence';
-import { C, F } from './theme';
+import { C, F, themedStyles } from './theme';
 
 type Props = {
   value: ConfidenceSettings;
@@ -132,7 +132,7 @@ function StepButton({ label, a11y, onPress, disabled }: { label: string; a11y: s
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   box: { gap: 10, paddingVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { fontFamily: F.bold, fontSize: 14, color: C.text },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   stepText: { fontFamily: F.bold, fontSize: 16, color: C.text },
   segments: { flexDirection: 'row', gap: 6 },
   segment: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', backgroundColor: C.carbon, borderWidth: 1, borderColor: C.controlBorder },
-  segmentOn: { backgroundColor: '#1C4636', borderColor: C.mint, borderWidth: 2 },
+  segmentOn: { backgroundColor: C.selectedBg, borderColor: C.mint, borderWidth: 2 },
   segmentText: { fontFamily: F.semibold, fontSize: 13, color: C.tag },
   segmentTextOn: { fontFamily: F.bold, color: C.text },
-});
+}));

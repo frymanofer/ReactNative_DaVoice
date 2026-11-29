@@ -45,7 +45,9 @@
 		CA19F0142FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */; };
 		CA19F0152FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */; };
 		CA19F0182FD0000000C0FFEE /* car3d_viewer.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0172FD0000000C0FFEE /* car3d_viewer.html */; };
+		CA19F01B2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */; };
 		CA19F0192FD0000000C0FFEE /* car3d_viewer.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0172FD0000000C0FFEE /* car3d_viewer.html */; };
+		CA19F01C2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */; };
 		DA622E986EEAF386C29B2DB1 /* libPods-ExampleAppShared-ExampleApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F0A0C25465C482554272BD68 /* libPods-ExampleAppShared-ExampleApp.a */; };
 /* End PBXBuildFile section */
 
@@ -93,6 +95,7 @@
 		CA19F0102FD0000000C0FFEE /* Inter-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Inter-Bold.ttf"; path = "../assets/fonts/Inter-Bold.ttf"; sourceTree = SOURCE_ROOT; };
 		CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Inter-ExtraBold.ttf"; path = "../assets/fonts/Inter-ExtraBold.ttf"; sourceTree = SOURCE_ROOT; };
 		CA19F0172FD0000000C0FFEE /* car3d_viewer.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = car3d_viewer.html; path = ../assets/car3d/car3d_viewer.html; sourceTree = SOURCE_ROOT; };
+		CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = car3d_viewer_blue.html; path = ../assets/car3d/car3d_viewer_blue.html; sourceTree = SOURCE_ROOT; };
 		D5667636AC35DB33DB77253C /* Pods-ExampleAppShared-ExampleApp-ExampleAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExampleAppShared-ExampleApp-ExampleAppTests.debug.xcconfig"; path = "Target Support Files/Pods-ExampleAppShared-ExampleApp-ExampleAppTests/Pods-ExampleAppShared-ExampleApp-ExampleAppTests.debug.xcconfig"; sourceTree = "<group>"; };
 		D926AE12FA284D659A661748 /* SceneDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = SceneDelegate.mm; path = ExampleApp/SceneDelegate.mm; sourceTree = "<group>"; };
 		E631B57368B972199E5A5071 /* hey_davoice_model_28_06042026.dm */ = {isa = PBXFileReference; lastKnownFileType = file; name = hey_davoice_model_28_06042026.dm; path = ../assets/models/hey_davoice_model_28_06042026.dm; sourceTree = SOURCE_ROOT; };
@@ -159,6 +162,7 @@
 				CA19F0102FD0000000C0FFEE /* Inter-Bold.ttf */,
 				CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */,
 				CA19F0172FD0000000C0FFEE /* car3d_viewer.html */,
+				CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */,
 				36C8BB7E2F3CDF8E00E94A82 /* words_flattened.txt */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -358,6 +362,7 @@
 				CA19F0112FD0000000C0FFEE /* Inter-Bold.ttf in Resources */,
 				CA19F0142FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */,
 				CA19F0182FD0000000C0FFEE /* car3d_viewer.html in Resources */,
+				CA19F01B2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */,
 				36C8BB7F2F3CDF8E00E94A82 /* words_flattened.txt in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
@@ -379,6 +384,7 @@
 				CA19F0122FD0000000C0FFEE /* Inter-Bold.ttf in Resources */,
 				CA19F0152FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */,
 				CA19F0192FD0000000C0FFEE /* car3d_viewer.html in Resources */,
+				CA19F01C2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */,
 				36C8BE242F474C9400E94A82 /* words_flattened.txt in Resources */,
 				36C8BE252F474C9400E94A82 /* LaunchScreen.storyboard in Resources */,
 				36C8BE262F474C9400E94A82 /* Images.xcassets in Resources */,

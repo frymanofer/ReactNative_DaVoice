@@ -11,9 +11,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import Svg, { Circle, Defs, G, Path, Pattern, Rect } from 'react-native-svg';
-import { C, F, HEADER_SCRIM, LIFT, PANEL_GRADIENT, PRIMARY_GLOW, PRIMARY_GRADIENT } from './theme';
+import { C, currentSkin, F, HEADER_SCRIM, LIFT, PANEL_GRADIENT, PRIMARY_GLOW, PRIMARY_GRADIENT, themedStyles, primaryTint } from './theme';
 
 export const EMBLEM = require('../../assets/images/redesign/DaVoice_emblem.png');
+export const EMBLEM_BLUE = require('../../assets/images/redesign/DaVoice_emblem_blue.png');
+/** The DaVoice + Accenture emblem in the current skin's colors. */
+export const emblem = () => (currentSkin() === 'purpleBlue' ? EMBLEM_BLUE : EMBLEM);
 
 export const statusBarHeight = () => StatusBar.currentHeight ?? 0;
 
@@ -44,7 +47,7 @@ function Rivet({ side, top }: { side: 'left' | 'right'; top: number }) {
         borderRadius: 5,
         experimental_backgroundImage: 'radial-gradient(circle at 35% 35%, #C9D0CE, #4B5552)',
         borderWidth: 1,
-        borderColor: '#2C3331',
+        borderColor: C.l2,
       }}
     />
   );
@@ -71,7 +74,7 @@ export function EmblemHeader({ large }: { large?: boolean }) {
           borderTopWidth: 1,
           borderTopColor: C.mint,
           experimental_backgroundImage: 'linear-gradient(180deg, #7C8582 0%, #59625F 30%, #4B5552 55%, #2C3331 100%)',
-          boxShadow: '0 -10px 22px rgba(16, 185, 129, 0.30)',
+          boxShadow: `0 -10px 22px ${primaryTint(0.30)}`,
         }}
       />
       <Rivet side="left" top={barTop + (barHeight - 10) / 2 - 2} />
@@ -88,7 +91,7 @@ export function EmblemHeader({ large }: { large?: boolean }) {
           zIndex: 2,
         }}>
         <View style={{ width: size, height: size, borderRadius: size / 2, boxShadow: `0 0 ${large ? 18 : 12}px rgba(52, 211, 153, 0.22)` }}>
-          <Image source={EMBLEM} style={{ width: size, height: size, opacity: 0.86 }} />
+          <Image source={emblem()} style={{ width: size, height: size, opacity: 0.86 }} />
         </View>
       </View>
     </View>
@@ -257,7 +260,7 @@ export function Footer({ children, style }: { children: React.ReactNode; style?:
   return <View style={[styles.footer, style]}>{children}</View>;
 }
 
-export const styles = StyleSheet.create({
+export const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: C.bg, overflow: 'hidden' },
   panel: {
     flex: 1,
@@ -266,7 +269,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 12,
     borderWidth: 1.5,
     borderBottomWidth: 0,
-    borderColor: '#2C3432',
+    borderColor: C.l1,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     backgroundColor: C.panel,
@@ -294,7 +297,7 @@ export const styles = StyleSheet.create({
     borderColor: C.mintLight,
     boxShadow: PRIMARY_GLOW,
   },
-  primaryDisabled: { experimental_backgroundImage: undefined, backgroundColor: '#1A2421', boxShadow: undefined, borderColor: '#2C3432' },
+  primaryDisabled: { experimental_backgroundImage: undefined, backgroundColor: C.s2, boxShadow: undefined, borderColor: C.l1 },
   primaryText: { fontFamily: F.extrabold, fontSize: 17, color: C.onPrimary, flexShrink: 1 },
   primaryTextDisabled: { fontFamily: F.semibold, fontSize: 15, color: C.text2 },
   secondary: {
@@ -321,4 +324,4 @@ export const styles = StyleSheet.create({
     boxShadow: LIFT,
   },
   footer: { marginTop: 'auto', paddingTop: 16, paddingHorizontal: 16, paddingBottom: 24, flexDirection: 'row', gap: 10 },
-});
+}));

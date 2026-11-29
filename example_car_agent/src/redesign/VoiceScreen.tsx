@@ -1,12 +1,13 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { C, F, LIFT, PRIMARY_GRADIENT } from './theme';
+import { C, F, LIFT, PRIMARY_GRADIENT, themedStyles, primaryTint, useSkin } from './theme';
+import VoicePurpleBlue from './VoicePurpleBlue';
 import { Chevron, Footer, Heading, PanelScreen, PrimaryButton, SectionLabel } from './chrome';
 
-type Example = { ability: string; label: string; text: string };
+export type Example = { ability: string; label: string; text: string };
 
-type Props = {
+export type VoiceScreenProps = {
   /** Voices with emotions / styles, and how many styles each has. */
   expressive: { name: string; styles: number }[];
   /** The v1 model's own voice (fastest), shown first among the built-in ones. */
@@ -30,7 +31,7 @@ function Avatar({ name, on, size }: { name: string; on: boolean; size: number })
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: on ? C.mint : '#26322E',
+        backgroundColor: on ? C.mint : C.s3,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
@@ -41,7 +42,7 @@ function Avatar({ name, on, size }: { name: string; on: boolean; size: number })
   );
 }
 
-export default function VoiceScreen(p: Props) {
+function VoiceGreen(p: VoiceScreenProps) {
   const builtIn = p.originalVoice ? [p.originalVoice, ...p.builtIn] : p.builtIn;
   const maxStyles = Math.max(0, ...p.expressive.map((v) => v.styles));
   const clonedSelected = p.cloned.includes(p.selected);
@@ -172,7 +173,7 @@ export default function VoiceScreen(p: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroll: { flex: 1, minHeight: 0 },
   body: { paddingHorizontal: 16, paddingTop: 2, paddingBottom: 14, gap: 16 },
   footer: { marginTop: 0, paddingTop: 12 },
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
   section: { gap: 8 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   row: { flexDirection: 'row', gap: 10 },
-  on: { borderColor: C.mint, borderWidth: 2, backgroundColor: '#1C4636', boxShadow: '0 0 14px rgba(16, 185, 129, 0.55)' },
+  on: { borderColor: C.mint, borderWidth: 2, backgroundColor: C.selectedBg, boxShadow: `0 0 14px ${primaryTint(0.55)}` },
   off: { borderColor: C.tileBorder, boxShadow: LIFT },
   expressive: {
     flex: 1,
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
     borderColor: C.controlBorder,
     backgroundColor: C.carbon,
   },
-  styleChipPlaying: { borderColor: C.mint, backgroundColor: 'rgba(16, 185, 129, 0.12)' },
+  styleChipPlaying: { borderColor: C.mint, backgroundColor: primaryTint(0.12) },
   styleChipText: { fontFamily: F.medium, fontSize: 13, color: C.text, flexShrink: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   builtIn: {
@@ -240,10 +241,15 @@ const styles = StyleSheet.create({
   },
   builtInName: { fontFamily: F.semibold, fontSize: 12, color: C.text },
   fastest: { position: 'absolute', top: 2, right: 4, fontFamily: F.semibold, fontSize: 8, color: C.mintLight },
-  emptyCloned: { height: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#1F2B27' },
+  emptyCloned: { height: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border },
   emptyText: { fontFamily: F.regular, fontSize: 13, color: C.text2 },
   clonedRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   clonedChip: { height: 44, minWidth: 64, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, backgroundColor: C.tile, justifyContent: 'center' },
   clonedText: { fontFamily: F.semibold, fontSize: 13, color: C.text, textAlign: 'center' },
   delete: { fontFamily: F.semibold, fontSize: 12, color: C.warning2 },
-});
+}));
+
+/** The voice screen in the current skin: Purple Blue from its design (VoicePurpleBlue.tsx), green as before. */
+export default function VoiceScreen(p: VoiceScreenProps) {
+  return useSkin() === 'purpleBlue' ? <VoicePurpleBlue {...p} /> : <VoiceGreen {...p} />;
+}

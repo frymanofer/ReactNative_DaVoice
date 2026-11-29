@@ -12,12 +12,14 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { getCarActions, getCarState, onCarChange, resetCar, setDriving } from '../car/CarState';
 import type { CarState } from '../car/CarState';
 import Car3DView from './Car3DView';
-import { CarbonFill, Chevron, EMBLEM, PrimaryButton, SecondaryButton, statusBarHeight } from './chrome';
-import { C, F, PRIMARY_GRADIENT, LIFT, MESSAGE_CARD } from './theme';
+import { CarbonFill, Chevron, emblem, PrimaryButton, SecondaryButton, statusBarHeight } from './chrome';
+import { C, currentSkin, F, PRIMARY_GRADIENT, LIFT, MESSAGE_CARD, themedStyles, tint, primaryTint, useSkin, type SkinName } from './theme';
+import SkinPicker from './SkinPicker';
+import { setSkin } from './skinStore';
 import ConfidenceControls from './ConfidenceControls';
 import type { ConfidenceSettings, TurnConfidence, TurnOutcome } from '../local_llm/confidence';
 import ConversationSettingsPanel from '../conversation/ConversationSettingsPanel';
@@ -97,7 +99,13 @@ function IconButton({ label, onPress, children }: { label: string; onPress: () =
   );
 }
 
+/** "set_window(window: driver, position: open)": the tool call of an action, as the Purple Blue card shows it. */
+function callText(a: { tool: string; args: Record<string, unknown> }) {
+  return `${a.tool}(${Object.entries(a.args).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', ')})`;
+}
+
 export default function CarAgentScreen(p: Props) {
+  const pb = useSkin() === 'purpleBlue';
   const [, setVersion] = useState(0);
   useEffect(() => onCarChange(() => setVersion((v) => v + 1)), []);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -106,15 +114,19 @@ export default function CarAgentScreen(p: Props) {
   const [draftConfidence, setDraftConfidence] = useState<ConfidenceSettings>(p.localConfidence);
   const conversationDirty = JSON.stringify(draftConversation) !== JSON.stringify(p.conversation);
   const confidenceDirty = JSON.stringify(draftConfidence) !== JSON.stringify(p.localConfidence);
+  const [draftSkin, setDraftSkin] = useState<SkinName>(currentSkin());
+  const skinDirty = draftSkin !== currentSkin();
   const openSettings = () => {
     setDraftConversation(p.conversation);
     setDraftConfidence(p.localConfidence);
+    setDraftSkin(currentSkin());
     setSettingsOpen(true);
   };
   const saveSettings = () => {
     if (conversationDirty) p.onChangeConversation(draftConversation);
     if (confidenceDirty) p.onChangeConfidence(draftConfidence);
     setSettingsOpen(false);
+    if (skinDirty) setSkin(draftSkin);
   };
   const [text, setText] = useState('');
   const { height: windowHeight } = useWindowDimensions();
@@ -155,16 +167,25 @@ export default function CarAgentScreen(p: Props) {
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
-      <View style={[styles.header, { paddingTop: sb, height: 56 + sb }]}>
-        <CarbonFill id="carbonCarHeader" />
+      <View style={[styles.header, pb && styles.headerPB, { paddingTop: sb, height: 56 + sb }]}>
+        {!pb && <CarbonFill id="carbonCarHeader" />}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={p.onBack} style={styles.iconPlain}>
           <Chevron />
         </TouchableOpacity>
-        <View style={styles.headerEmblem}>
-          <Image source={EMBLEM} style={{ width: 32, height: 32 }} />
-        </View>
+        {pb ? (
+          <View style={styles.headerBadgePB}>
+            <Svg width={16} height={16} viewBox="0 0 24 24">
+              <Path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="#DCE6FF" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            </Svg>
+          </View>
+        ) : (
+          <View style={styles.headerEmblem}>
+            <Image source={emblem()} style={{ width: 32, height: 32 }} />
+          </View>
+        )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.headerTitle}>Car Agent</Text>
+          {pb && <Text style={styles.headerSubPB}>On-device</Text>}
         </View>
         <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Vehicle state">
           {([false, true] as const).map((driving) => {
@@ -190,6 +211,11 @@ export default function CarAgentScreen(p: Props) {
             <Text style={styles.bannerText} numberOfLines={1}>{pop.text}</Text>
             {!!pop.meta && <Text style={styles.bannerMeta} numberOfLines={1}>{pop.meta}</Text>}
           </View>
+        ) : pb ? (
+          <View style={[styles.banner, styles.bannerOffPB]}>
+            <View style={[styles.bannerDot, { backgroundColor: '#4A5470' }]} />
+            <Text style={styles.bannerText} numberOfLines={1}>{`${s.driving ? 'Driving' : 'Parked'} · all on-device`}</Text>
+          </View>
         ) : (
           <View style={{ flex: 1 }} />
         )}
@@ -204,7 +230,15 @@ export default function CarAgentScreen(p: Props) {
           </Svg>
         </IconButton>
         <IconButton label="Settings: conversation, model and local confidence" onPress={openSettings}>
-          <GearIcon size={20} color={C.text} />
+          {pb ? (
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke={C.text} strokeWidth={2} strokeLinecap="round" fill="none" />
+              <Circle cx={16} cy={7} r={2} stroke={C.text} strokeWidth={2} fill="none" />
+              <Circle cx={10} cy={17} r={2} stroke={C.text} strokeWidth={2} fill="none" />
+            </Svg>
+          ) : (
+            <GearIcon size={20} color={C.text} />
+          )}
         </IconButton>
       </View>
 
@@ -220,11 +254,22 @@ export default function CarAgentScreen(p: Props) {
         </Car3DView>
       </View>
 
-      <View style={[styles.lastCard, { borderColor: blocked ? 'rgba(245, 158, 11, 0.8)' : latest || p.heard ? C.mint : '#1F2B27' }]} accessibilityLiveRegion="polite">
-        {!!p.heard && <Text style={styles.heardText} numberOfLines={1}>{`“${p.heard}”`}</Text>}
+      <View style={[styles.lastCard, pb && styles.lastCardPB, { borderColor: blocked ? 'rgba(245, 158, 11, 0.8)' : latest || p.heard ? C.mint : pb ? '#272E40' : C.border }]} accessibilityLiveRegion="polite">
+        {pb ? (
+          <Text style={styles.heardPB} numberOfLines={1}>
+            You: <Text style={styles.heardValuePB}>{p.heard || '—'}</Text>
+          </Text>
+        ) : (
+          !!p.heard && <Text style={styles.heardText} numberOfLines={1}>{`“${p.heard}”`}</Text>
+        )}
         <Text style={[styles.lastTitle, blocked && !p.working && { color: C.warning2 }]} numberOfLines={1}>{title}</Text>
+        {pb && (
+          <Text style={styles.callPB} numberOfLines={1}>
+            {latest ? callText(latest) : 'Tap a suggestion or type below'}
+          </Text>
+        )}
         {!!p.reply && !p.ignored && (
-          <Text style={styles.reply} numberOfLines={2}>{p.reply}</Text>
+          <Text style={[styles.reply, pb && styles.replyPB]} numberOfLines={2}>{pb ? `${p.voice}: ${p.reply}` : p.reply}</Text>
         )}
         {!p.working && !!p.lastTurn?.confidence?.low && (
           <Text style={styles.turnInfo} numberOfLines={1}>{`Held back · ${scoreShort(p.lastTurn.confidence)}`}</Text>
@@ -282,7 +327,7 @@ export default function CarAgentScreen(p: Props) {
               value={draftConversation}
               onChange={setDraftConversation}
               wakePhrase={p.wakePhrase}
-              theme={{ text: C.text, text2: C.text2, accent: C.mint, selectedBg: '#1C4636', control: C.carbon, controlBorder: C.controlBorder, fontMedium: F.medium, fontBold: F.bold }}
+              theme={{ text: C.text, text2: C.text2, accent: C.mint, selectedBg: C.selectedBg, control: C.carbon, controlBorder: C.controlBorder, fontMedium: F.medium, fontBold: F.bold }}
             />
             <View style={styles.sheetDivider} />
             <Text style={styles.sheetTitle}>MODEL</Text>
@@ -309,12 +354,15 @@ export default function CarAgentScreen(p: Props) {
               />
             )}
             <View style={styles.sheetDivider} />
+            <Text style={styles.sheetTitle}>SKIN</Text>
+            <SkinPicker value={draftSkin} onChange={setDraftSkin} />
+            <View style={styles.sheetDivider} />
             <Text style={styles.sheetTitle}>ABOUT</Text>
             <PrivacyPolicyLink />
             </ScrollView>
             <View style={styles.sheetButtons}>
               <SecondaryButton label="Cancel" onPress={() => setSettingsOpen(false)} style={{ flex: 1 }} />
-              <PrimaryButton label="Save" disabled={!conversationDirty && !confidenceDirty} onPress={saveSettings} style={{ flex: 1 }} />
+              <PrimaryButton label="Save" disabled={!conversationDirty && !confidenceDirty && !skinDirty} onPress={saveSettings} style={{ flex: 1 }} />
             </View>
           </Pressable>
         </Pressable>
@@ -361,7 +409,7 @@ function SettingRow({ label, value, action, onPress, disabled }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: C.bg },
   header: {
     flexDirection: 'row',
@@ -370,24 +418,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderBottomWidth: 1,
     borderBottomColor: C.mint,
-    boxShadow: '0 4px 16px rgba(16, 185, 129, 0.18)',
+    boxShadow: `0 4px 16px ${primaryTint(0.18)}`,
     overflow: 'hidden',
   },
   iconPlain: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerEmblem: { width: 32, height: 32, borderRadius: 16, boxShadow: '0 0 8px rgba(52, 211, 153, 0.5)' },
+  headerEmblem: { width: 32, height: 32, borderRadius: 16, boxShadow: `0 0 8px ${tint(0.5)}` },
   headerTitle: { fontFamily: F.bold, fontSize: 15, color: C.text },
-  segment: { flexDirection: 'row', padding: 3, borderRadius: 12, borderWidth: 1, borderColor: '#2A3632', backgroundColor: C.carbon },
+  headerPB: { experimental_backgroundImage: 'radial-gradient(ellipse 120% 90% at 50% 0%, #1D2550 0%, #0C0F14 75%)', boxShadow: '0 4px 16px rgba(76, 111, 224, 0.18)' },
+  headerBadgePB: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: '#4C6FE0', boxShadow: '0 0 12px rgba(76, 111, 224, 0.6)', alignItems: 'center', justifyContent: 'center' },
+  headerSubPB: { fontFamily: F.regular, fontSize: 11, color: '#A3ADC6' },
+  bannerOffPB: { borderColor: '#2E3548', backgroundColor: '#141824' },
+  lastCardPB: { backgroundColor: 'rgba(20, 24, 36, 0.95)', borderWidth: 1, boxShadow: 'none' },
+  heardPB: { fontFamily: F.regular, fontSize: 12, color: '#A3ADC6' },
+  heardValuePB: { fontFamily: F.medium, color: '#F9FAFB' },
+  callPB: { fontFamily: 'monospace', fontSize: 11, color: '#D1D5DB' },
+  replyPB: { fontFamily: F.regular, fontSize: 12, lineHeight: 16, color: '#A1B9E9' },
+  segment: { flexDirection: 'row', padding: 3, borderRadius: 12, borderWidth: 1, borderColor: C.l3, backgroundColor: C.carbon },
   segmentItem: { height: 38, paddingHorizontal: 11, borderRadius: 9, justifyContent: 'center' },
   segmentOn: { backgroundColor: C.emerald },
   segmentText: { fontFamily: F.semibold, fontSize: 13, color: C.tag },
   segmentTextOn: { color: C.onPrimary },
   bannerRow: { flexDirection: 'row', gap: 8, marginTop: 6, marginHorizontal: 12, height: 44 },
   banner: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
-  bannerOn: { borderColor: C.mint, backgroundColor: 'rgba(16, 185, 129, 0.12)', boxShadow: '0 0 12px rgba(16, 185, 129, 0.3)' },
+  bannerOn: { borderColor: C.mint, backgroundColor: primaryTint(0.12), boxShadow: `0 0 12px ${primaryTint(0.3)}` },
   bannerDot: { width: 8, height: 8, borderRadius: 4 },
   bannerText: { flex: 1, fontFamily: F.semibold, fontSize: 13, color: C.text },
   bannerMeta: { fontFamily: F.regular, fontSize: 12, color: C.text2, maxWidth: '40%' },
-  iconButton: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: '#2A3632', backgroundColor: C.carbon, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.l3, backgroundColor: C.carbon, alignItems: 'center', justifyContent: 'center' },
   stage: { flex: 1, minHeight: 0, marginTop: 4 },
   stats: { position: 'absolute', left: 10, right: 10, bottom: 8, flexDirection: 'row', gap: 6 },
   stat: {
@@ -397,7 +454,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#1F2B27',
+    borderColor: C.border,
     backgroundColor: 'rgba(8, 13, 11, 0.78)',
     gap: 1,
   },
@@ -418,10 +475,10 @@ const styles = StyleSheet.create({
   },
   heardText: { fontFamily: F.medium, fontSize: 13, color: C.text2 },
   lastTitle: { fontFamily: F.extrabold, fontSize: 17, color: '#FFFFFF' },
-  reply: { fontFamily: F.medium, fontSize: 14, lineHeight: 19, color: '#A7F3D0' },
+  reply: { fontFamily: F.medium, fontSize: 14, lineHeight: 19, color: C.accentText },
   devArea: { marginHorizontal: 12, marginTop: 8, marginBottom: 16, gap: 8 },
   chipRow: { flexDirection: 'row', gap: 6 },
-  chip: { flex: 1, minWidth: 0, height: 40, paddingHorizontal: 8, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(52, 211, 153, 0.75)', backgroundColor: C.carbon, justifyContent: 'center' },
+  chip: { flex: 1, minWidth: 0, height: 40, paddingHorizontal: 8, borderRadius: 20, borderWidth: 1, borderColor: tint(0.75), backgroundColor: C.carbon, justifyContent: 'center' },
   chipText: { fontFamily: F.semibold, fontSize: 12, color: '#FFFFFF', textAlign: 'center' },
   inputRow: {
     height: 56,
@@ -434,7 +491,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: C.mint,
     backgroundColor: '#1A2622',
-    boxShadow: '0 0 16px rgba(16, 185, 129, 0.4)',
+    boxShadow: `0 0 16px ${primaryTint(0.4)}`,
   },
   input: { flex: 1, minWidth: 0, height: 44, fontFamily: F.regular, fontSize: 15, color: C.text, paddingVertical: 0 },
   sendButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', experimental_backgroundImage: PRIMARY_GRADIENT },
@@ -461,6 +518,6 @@ const styles = StyleSheet.create({
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   settingLabel: { fontFamily: F.semibold, fontSize: 14, color: C.text },
   settingValue: { fontFamily: F.regular, fontSize: 12, color: C.text2 },
-  settingAction: { height: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(52, 211, 153, 0.5)', justifyContent: 'center' },
+  settingAction: { height: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: tint(0.5), justifyContent: 'center' },
   settingActionText: { fontFamily: F.semibold, fontSize: 14, color: C.mint },
-});
+}));

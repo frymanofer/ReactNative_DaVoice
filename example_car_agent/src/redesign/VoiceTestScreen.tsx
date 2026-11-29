@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { C, F, LIFT } from './theme';
+import { C, F, LIFT, themedStyles, primaryTint } from './theme';
 import { Footer, Heading, PanelScreen, PrimaryButton } from './chrome';
 
 type Props = {
@@ -89,7 +89,7 @@ export default function VoiceTestScreen({ result, sinceLast, canContinue, onCont
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   heading: { paddingBottom: 10 },
   statusWrap: { flex: 1, minHeight: 190, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 24 },
   badge: {
@@ -100,10 +100,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: C.olive,
-    backgroundColor: '#121A17',
+    backgroundColor: C.s1,
     marginBottom: 6,
   },
-  badgeMatch: { borderColor: C.mintLight, backgroundColor: C.mint, boxShadow: '0 0 28px rgba(16, 185, 129, 0.7)' },
+  badgeMatch: { borderColor: C.mintLight, backgroundColor: C.mint, boxShadow: `0 0 28px ${primaryTint(0.7)}` },
   headline: { fontFamily: F.extrabold, fontSize: 26, color: '#FFFFFF', textAlign: 'center' },
   detail: { fontFamily: F.medium, fontSize: 14, lineHeight: 20, color: C.tag, textAlign: 'center' },
   metrics: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
@@ -122,4 +122,4 @@ const styles = StyleSheet.create({
   },
   metricLabel: { fontFamily: F.bold, fontSize: 10, letterSpacing: 10 * 0.1, color: C.tag, textTransform: 'uppercase' },
   metricValue: { fontFamily: F.extrabold, fontSize: 20, color: '#FFFFFF' },
-});
+}));

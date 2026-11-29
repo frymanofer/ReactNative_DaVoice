@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { C, F } from './theme';
+import { C, F, themedStyles, tint } from './theme';
 
 /** The app's privacy policy (Google Play asks for it in the store listing and inside the app). */
 export const PRIVACY_POLICY_URL = 'https://davoice.io/privacy/car-agent';
@@ -23,10 +23,10 @@ export default function PrivacyPolicyLink() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   label: { fontFamily: F.semibold, fontSize: 14, color: C.text },
   value: { fontFamily: F.regular, fontSize: 12, color: C.text2 },
-  action: { height: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(52, 211, 153, 0.5)', justifyContent: 'center' },
+  action: { height: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: tint(0.5), justifyContent: 'center' },
   actionText: { fontFamily: F.semibold, fontSize: 14, color: C.mint },
-});
+}));

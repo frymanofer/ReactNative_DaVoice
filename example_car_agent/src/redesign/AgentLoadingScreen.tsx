@@ -1,12 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { C, F } from './theme';
+import { C, F, themedStyles, tint, useSkin } from './theme';
+import AgentLoadingPurpleBlue from './AgentLoadingPurpleBlue';
 import { CheckIcon } from './icons';
 import { Footer, Heading, PanelScreen, PrimaryButton, SecondaryButton } from './chrome';
 
 export type LoadingStage = { key: string; label: string; detail: string; progress?: number };
 
-type Props = {
+export type AgentLoadingProps = {
   modelName: string;
   stages: LoadingStage[];
   /** Index of the running stage; -1 when it failed. */
@@ -17,7 +18,7 @@ type Props = {
   onRetry: () => void;
 };
 
-export default function AgentLoadingScreen({ modelName, stages, activeIndex, seconds, error, onBack, onRetry }: Props) {
+function AgentLoadingGreen({ modelName, stages, activeIndex, seconds, error, onBack, onRetry }: AgentLoadingProps) {
   return (
     <PanelScreen large traces={false}>
       <Heading
@@ -73,7 +74,7 @@ export default function AgentLoadingScreen({ modelName, stages, activeIndex, sec
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     marginHorizontal: 16,
     paddingHorizontal: 16,
@@ -84,17 +85,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#18231F',
   },
   row: { flexDirection: 'row', gap: 14, paddingVertical: 12 },
-  divider: { borderBottomWidth: 1, borderBottomColor: '#1A2421' },
+  divider: { borderBottomWidth: 1, borderBottomColor: C.s2 },
   dot: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: C.emerald },
-  dotActive: { borderWidth: 2, borderColor: C.mint, boxShadow: '0 0 10px rgba(52, 211, 153, 0.6)' },
+  dotActive: { borderWidth: 2, borderColor: C.mint, boxShadow: `0 0 10px ${tint(0.6)}` },
   dotTodo: { borderWidth: 2, borderColor: C.olive },
   dotText: { fontFamily: F.bold, fontSize: 13 },
   info: { flex: 1, gap: 4, paddingTop: 3 },
   label: { fontFamily: F.bold, fontSize: 16, color: '#FFFFFF' },
   labelMuted: { fontFamily: F.regular, color: C.text2 },
   detail: { fontFamily: F.regular, fontSize: 13, color: C.text2, fontVariant: ['tabular-nums'] },
-  track: { height: 6, borderRadius: 3, backgroundColor: '#1A2421', overflow: 'hidden', marginTop: 2 },
+  track: { height: 6, borderRadius: 3, backgroundColor: C.s2, overflow: 'hidden', marginTop: 2 },
   fill: { height: '100%', borderRadius: 3, backgroundColor: C.mint, boxShadow: '0 0 8px #34D399' },
   error: { marginTop: 14, marginHorizontal: 20, fontFamily: F.medium, fontSize: 13, lineHeight: 18, color: C.warning2, textAlign: 'center' },
-});
+}));
+
+/** The loading screen in the current skin: Purple Blue from its design (AgentLoadingPurpleBlue.tsx), green as before. */
+export default function AgentLoadingScreen(p: AgentLoadingProps) {
+  return useSkin() === 'purpleBlue' ? <AgentLoadingPurpleBlue {...p} /> : <AgentLoadingGreen {...p} />;
+}

@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { C, F } from './theme';
+import { C, F, themedStyles, useSkin } from './theme';
+import SpeakerPurpleBlue from './SpeakerPurpleBlue';
 import { Footer, Heading, PanelScreen, PrimaryButton, SecondaryButton } from './chrome';
 
-type Props = {
+export type SpeakerScreenProps = {
   hasSaved: boolean;
   onUseSaved: () => void;
   onCreate: () => void;
@@ -29,7 +30,7 @@ function ShieldIcon({ check, color = C.onPrimary }: { check?: boolean; color?: s
   );
 }
 
-export default function SpeakerScreen({ hasSaved, onUseSaved, onCreate, onSkip, notice }: Props) {
+function SpeakerGreen({ hasSaved, onUseSaved, onCreate, onSkip, notice }: SpeakerScreenProps) {
   return (
     // The small header: on this screen the logo is decoration, the buttons below are what the user acts on.
     <PanelScreen traces={{ left: true, double: true }}>
@@ -63,9 +64,14 @@ export default function SpeakerScreen({ hasSaved, onUseSaved, onCreate, onSkip, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   heading: { paddingTop: 30, paddingBottom: 18, gap: 8 },
   body: { paddingHorizontal: 16, gap: 12 },
   cta: { height: 64 },
   notice: { fontFamily: F.semibold, fontSize: 14, lineHeight: 20, color: C.warning2 },
-});
+}));
+
+/** The speaker screen in the current skin: Purple Blue from its design (SpeakerPurpleBlue.tsx), green as before. */
+export default function SpeakerScreen(p: SpeakerScreenProps) {
+  return useSkin() === 'purpleBlue' ? <SpeakerPurpleBlue {...p} /> : <SpeakerGreen {...p} />;
+}

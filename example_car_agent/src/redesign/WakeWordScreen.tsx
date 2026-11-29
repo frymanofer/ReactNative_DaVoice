@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { C, F } from './theme';
-import { CarbonFill, EMBLEM, SecondaryButton, statusBarHeight } from './chrome';
+import { C, F, themedStyles, tint, primaryTint, useSkin } from './theme';
+import WakeWordPurpleBlue from './WakeWordPurpleBlue';
+import { CarbonFill, emblem, SecondaryButton, statusBarHeight } from './chrome';
 
-type Session = {
+export type Session = {
   title: string;
   rows: { label: string; value: string }[];
   onContinue?: () => void;
   onBack?: () => void;
 };
 
-type Props = {
+export type WakeWordScreenProps = {
   wakePhrase: string;
   /** The app's status line (preparing, initializing, say the wake word…). */
   message: string;
@@ -61,7 +62,7 @@ function Ring({ delay, on }: { delay: number; on: boolean }) {
   );
 }
 
-export default function WakeWordScreen(p: Props) {
+function WakeWordGreen(p: WakeWordScreenProps) {
   const sb = statusBarHeight();
   const [menuOpen, setMenuOpen] = useState(false);
   const bars = useRef(new Animated.Value(0)).current;
@@ -137,7 +138,7 @@ export default function WakeWordScreen(p: Props) {
             <Ring delay={1600} on={p.listening} />
             <View style={styles.staticRing} />
             <View style={[styles.emblemGlow, p.heard && styles.emblemGlowHeard]}>
-              <Image source={EMBLEM} style={styles.emblem} />
+              <Image source={emblem()} style={styles.emblem} />
             </View>
           </View>
 
@@ -175,7 +176,7 @@ export default function WakeWordScreen(p: Props) {
 
 const EMBLEM_BOX = 340;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: {
     flex: 1,
     alignItems: 'center',
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     zIndex: 5,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2A3632',
+    borderColor: C.l3,
     backgroundColor: C.carbon,
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
   },
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     height: EMBLEM_BOX - 80,
     borderRadius: (EMBLEM_BOX - 80) / 2,
     borderWidth: 2,
-    borderColor: 'rgba(52, 211, 153, 0.7)',
+    borderColor: tint(0.7),
   },
   staticRing: {
     position: 'absolute',
@@ -219,8 +220,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.olive,
   },
-  emblemGlow: { width: 240, height: 240, borderRadius: 120, boxShadow: '0 0 30px rgba(52, 211, 153, 0.55)' },
-  emblemGlowHeard: { boxShadow: '0 0 60px rgba(52, 211, 153, 1)' },
+  emblemGlow: { width: 240, height: 240, borderRadius: 120, boxShadow: `0 0 30px ${tint(0.55)}` },
+  emblemGlowHeard: { boxShadow: `0 0 60px ${tint(1)}` },
   emblem: { width: 240, height: 240 },
   texts: { marginTop: 22, paddingHorizontal: 28, alignItems: 'center', gap: 8 },
   lead: { fontFamily: F.medium, fontSize: 16, color: C.tag, textAlign: 'center' },
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     color: C.text,
     textAlign: 'center',
-    textShadowColor: 'rgba(52, 211, 153, 0.45)',
+    textShadowColor: tint(0.45),
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 18,
   },
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     color: C.tag,
     overflow: 'hidden',
   },
-  chipOn: { borderColor: 'rgba(52, 211, 153, 0.5)', backgroundColor: 'rgba(16, 185, 129, 0.12)', color: C.mint },
+  chipOn: { borderColor: tint(0.5), backgroundColor: primaryTint(0.12), color: C.mint },
   sessionCard: {
     marginTop: 40,
     alignSelf: 'stretch',
@@ -269,4 +270,9 @@ const styles = StyleSheet.create({
   sessionLabel: { fontFamily: F.semibold, fontSize: 11, letterSpacing: 1, color: C.text2 },
   sessionValue: { fontFamily: F.medium, fontSize: 15, lineHeight: 21, color: C.text },
   footer: { position: 'absolute', left: 16, right: 16, bottom: 24, flexDirection: 'row', gap: 10 },
-});
+}));
+
+/** The wake word screen in the current skin: Purple Blue from its design (WakeWordPurpleBlue.tsx), green as before. */
+export default function WakeWordScreen(p: WakeWordScreenProps) {
+  return useSkin() === 'purpleBlue' ? <WakeWordPurpleBlue {...p} /> : <WakeWordGreen {...p} />;
+}
