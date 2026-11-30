@@ -15,7 +15,7 @@ import { C, currentSkin, F, HEADER_SCRIM, LIFT, PANEL_GRADIENT, PRIMARY_GLOW, PR
 
 export const EMBLEM = require('../../assets/images/redesign/DaVoice_emblem.png');
 export const EMBLEM_BLUE = require('../../assets/images/redesign/DaVoice_emblem_blue.png');
-/** The DaVoice + Accenture emblem in the current skin's colors. */
+/** The round logo in the current skin: Purple Blue = the DaVoice logo, green = its emblem. */
 export const emblem = () => (currentSkin() === 'purpleBlue' ? EMBLEM_BLUE : EMBLEM);
 
 export const statusBarHeight = () => StatusBar.currentHeight ?? 0;

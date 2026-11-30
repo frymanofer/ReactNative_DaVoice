@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   Image,
-  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -9,153 +10,215 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { F } from './theme';
 import type { LanguageScreenProps } from './LanguageHoodScreen';
 
-// The Purple Blue language screen: the designer's picture itself (Skin Puple Blue/assets/lang_bg.jpg) is the screen. Its title,
-// caption, rack frame and button are used as painted; only what changes is drawn on top, exactly over the painted parts: the
-// selected language in the circle and the scrolling language list. The painted button is the button (a touch area over it).
-//
-// Positions below are in the picture's own units (it is shown 1116 x 2000 = 1438 x 2576 px), measured on lang_bg.jpg.
+// The Purple Blue language screen, from the designer's files (Skin Puple Blue/source/Main.dc.html, screens/01_Language.png).
+// The picture (assets/lang_bg2.jpg -> lang_bg_blue.jpg) fills the width, top-aligned; its title, "11 languages" text and grille
+// logo are part of it. Its drawn status bar (top 26 pt) and drawn button (faded out from 560 pt) are hidden. On top, live: the
+// selected circle, the scrolling list and the "Initialize Voice Engine" button. Values in pt on the 390 x 844 design.
 const BG = require('../../assets/images/redesign/lang_bg_blue.jpg');
-const PW = 1116, PH = 2000;
+const BG_W = 768, BG_H = 1376;
+const W = 390, H = 844;
 
 export default function LanguagePurpleBlue({ languages, defaultId, onInstall }: LanguageScreenProps) {
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const { width, height } = useWindowDimensions();
+  const s = width / W;
+  const d = (v: number) => v * s;
   const [picked, setPicked] = useState(languages.some((l) => l.id === defaultId) ? defaultId : languages[0]?.id);
   const current = languages.find((l) => l.id === picked) ?? languages[0];
+
+  // the selected ring breathes (dvRing, 2.8 s)
+  const ring = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ring, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(ring, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [ring]);
 
   const [scroll, setScroll] = useState({ y: 0, content: 1, visible: 1 });
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     setScroll({ y: contentOffset.y, content: contentSize.height, visible: layoutMeasurement.height });
   };
-  const onLayout = (e: LayoutChangeEvent) => {
-    const { width, height } = e.nativeEvent.layout;
-    setBox({ w: width, h: height });
-  };
-
-  // the picture fills the width; a taller phone gets even dark bands above and below it
-  const k = box ? box.w / PW : 0;
-  const top = box ? Math.max(0, (box.h - PH * k) / 2) : 0;
-  const x = (v: number) => v * k;
-  const y = (v: number) => top + v * k;
-
   const thumb = Math.min(1, scroll.visible / Math.max(scroll.content, 1));
   const thumbPos = scroll.content > scroll.visible ? scroll.y / (scroll.content - scroll.visible) : 0;
-  const size = (l: NonNullable<typeof current>) => (l.installed ? 'Installed' : `${l.sizeMB} MB`);
+
+  if (!current) return <View style={styles.root} />;
+  const size = (l: typeof current) => (l.installed ? 'Installed' : `${l.sizeMB} MB`);
 
   return (
-    <View style={styles.root} onLayout={onLayout}>
+    <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      {box && current && (
-        <>
-          <Image source={BG} style={{ position: 'absolute', left: 0, top, width: box.w, height: PH * k }} />
-          {/* the phone status bar painted at the top of the picture */}
-          <View pointerEvents="none" style={[styles.hideStatus, { top, height: x(95) }]} />
+      <Image source={BG} style={{ position: 'absolute', left: 0, top: 0, width, height: (width * BG_H) / BG_W }} />
+      {/* hide the drawn status bar: solid to 26 pt, fading out by 42 pt */}
+      <View pointerEvents="none" style={[styles.topFade, { height: d(42) }]} />
+      {/* fade the picture out from 560 pt (its drawn button below), then the background */}
+      <View pointerEvents="none" style={[styles.lowFade, { top: d(560), height: d(80) }]} />
+      <View pointerEvents="none" style={[styles.fill, { top: d(640) - 1 }]} />
 
-          {/* the selected language, over the painted circle */}
-          <View
-            accessibilityLiveRegion="polite"
-            style={[styles.circle, { left: x(566 - 162), top: y(795 - 162), width: x(324), height: x(324), borderRadius: x(162), borderWidth: x(4) }]}>
-            <Text style={[styles.selected, { fontSize: x(25), letterSpacing: x(25) * 0.12 }]}>SELECTED</Text>
-            <Text style={[styles.code, { fontSize: x(62), lineHeight: x(72) }]}>{current.code}</Text>
-            <Text style={[styles.native, { fontSize: x(31) }]}>{current.shortName}</Text>
-            <Text style={[styles.size, { fontSize: x(29), marginTop: x(4) }]}>{size(current)}</Text>
+      {/* the selected language, over the drawn circle */}
+      <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: d(133), top: d(214), width: d(128), height: d(128) }}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              borderRadius: d(64),
+              boxShadow: '0 0 28px rgba(110, 142, 245, 0.85), 0 0 60px rgba(76, 111, 224, 0.5)',
+              opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }),
+            },
+          ]}
+        />
+        <View style={[StyleSheet.absoluteFill, styles.circle, { borderRadius: d(64), gap: d(2) }]}>
+          <Text style={[styles.selected, { fontSize: d(10), letterSpacing: d(10) * 0.18 }]}>SELECTED</Text>
+          <Text style={[styles.code, { fontSize: d(24), letterSpacing: d(24) * 0.02 }]}>{current.code}</Text>
+          <Text style={[styles.native, { fontSize: d(13) }]}>{current.shortName}</Text>
+          <Text style={[styles.size, { fontSize: d(12) }]}>{size(current)}</Text>
+        </View>
+      </View>
+
+      {/* the language list: the only part that scrolls */}
+      <View style={[styles.rack, { left: d(180), right: d(14), top: d(346), bottom: d(90), borderRadius: d(16) }]}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingTop: d(10), paddingRight: d(6), paddingBottom: d(14), paddingLeft: d(10), gap: d(9) }}
+          showsVerticalScrollIndicator={false}
+          onScroll={onScroll}
+          onLayout={(e) => {
+            const visible = e.nativeEvent.layout.height;
+            setScroll((v) => ({ ...v, visible }));
+          }}
+          onContentSizeChange={(_w, h) => setScroll((v) => ({ ...v, content: h }))}
+          scrollEventThrottle={16}
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Language">
+          {languages.map((l) => {
+            const on = l.id === picked;
+            return (
+              <TouchableOpacity
+                key={l.id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                activeOpacity={0.85}
+                onPress={() => setPicked(l.id)}
+                style={[styles.tile, { height: d(56), paddingLeft: d(12), paddingRight: d(32), borderRadius: d(12), gap: d(2) }, on ? styles.tileOn : styles.tileOff]}>
+                <Text style={[styles.tileName, { fontSize: d(14) }]} numberOfLines={1}>
+                  {l.code}<Text style={{ color: '#6E8EF5' }}>•</Text>{l.shortName}
+                </Text>
+                <Text style={[styles.tileSize, { fontSize: d(12) }]}>{size(l)}</Text>
+                <View style={{ position: 'absolute', right: d(10), top: '50%', marginTop: -d(8.5) }}>
+                  <Svg width={d(17)} height={d(17)} viewBox="0 0 24 24">
+                    {on ? (
+                      <Path d="m5 12 5 5 9-10" stroke="#A1B9E9" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    ) : (
+                      <Path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" stroke="#7D879F" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    )}
+                  </Svg>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+        <View pointerEvents="none" style={[styles.rackFade, { height: d(36) }]} />
+        <View pointerEvents="none" style={{ width: d(10), paddingTop: d(12), paddingBottom: d(12), paddingRight: d(4) }}>
+          <View style={[styles.track, { width: 3, marginLeft: 2 }]}>
+            <View style={[styles.thumb, { top: `${thumbPos * (1 - thumb) * 100}%`, height: `${thumb * 100}%` }]} />
           </View>
+        </View>
+      </View>
 
-          {/* the language list, inside the painted rack frame */}
-          <View style={[styles.rack, { left: x(523), top: y(998), width: x(544), height: x(794), borderRadius: x(26) }]}>
-            <ScrollView
-              style={{ flex: 1 }}
-              contentContainerStyle={{ paddingTop: x(22), paddingBottom: x(30), paddingLeft: x(25), paddingRight: x(42), gap: x(22) }}
-              showsVerticalScrollIndicator={false}
-              onScroll={onScroll}
-              onLayout={(e) => {
-                const visible = e.nativeEvent.layout.height;
-                setScroll((v) => ({ ...v, visible }));
-              }}
-              onContentSizeChange={(_w, h) => setScroll((v) => ({ ...v, content: h }))}
-              scrollEventThrottle={16}
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Language">
-              {languages.map((l) => {
-                const on = l.id === picked;
-                return (
-                  <TouchableOpacity
-                    key={l.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                    activeOpacity={0.85}
-                    onPress={() => setPicked(l.id)}
-                    style={[
-                      styles.tile,
-                      { height: x(128), borderRadius: x(22), paddingLeft: x(28), paddingRight: x(70), borderWidth: x(2.5) },
-                      on ? styles.tileOn : styles.tileOff,
-                    ]}>
-                    <Text style={[styles.tileName, { fontSize: x(38) }]} numberOfLines={1}>
-                      {l.code}
-                      <Text style={styles.dot}>•</Text>
-                      {l.shortName}
-                    </Text>
-                    <Text style={[styles.tileSize, { fontSize: x(33), marginTop: x(4) }]}>{size(l)}</Text>
-                    <View style={{ position: 'absolute', right: x(28), top: '50%', marginTop: -x(22) }}>
-                      <Svg width={x(44)} height={x(44)} viewBox="0 0 24 24">
-                        {on ? (
-                          <Path d="m5 12 5 5 9-10" stroke="#8EA6E6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                        ) : (
-                          <Path d="M12 4v10M8 10l4 4 4-4M5 16v4h14v-4" stroke="#6E7690" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                        )}
-                      </Svg>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-            {/* scroll bar, where the painted one is */}
-            <View pointerEvents="none" style={{ position: 'absolute', right: x(16), top: x(30), bottom: x(30), width: x(7) }}>
-              <View style={[styles.thumb, { width: x(7), borderRadius: x(4), top: `${thumbPos * (1 - thumb) * 100}%`, height: `${thumb * 100}%` }]} />
-            </View>
-          </View>
-
-          {/* the painted "Initialize Voice Engine" button */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Initialize Voice Engine"
-            activeOpacity={0.7}
-            onPress={() => onInstall(current.id)}
-            style={{ position: 'absolute', left: x(57), top: y(1832), width: x(1003), height: x(133), borderRadius: x(40) }}
-          />
-        </>
-      )}
+      {/* the button, over the background band at the bottom */}
+      <TouchableOpacity
+        accessibilityRole="button"
+        activeOpacity={0.85}
+        onPress={() => onInstall(current.id)}
+        style={[styles.button, { left: d(16), right: d(16), bottom: d(20), height: d(56), borderRadius: d(14), gap: d(10) }]}>
+        <Svg width={d(20)} height={d(20)} viewBox="0 0 24 24">
+          <Rect x={9} y={3} width={6} height={11} rx={3} stroke="#FFFFFF" strokeWidth={2.2} fill="none" />
+          <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#FFFFFF" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+        </Svg>
+        <Text style={[styles.buttonText, { fontSize: d(16) }]}>Initialize Voice Engine</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0D1015', overflow: 'hidden' },
-  hideStatus: { position: 'absolute', left: 0, right: 0, backgroundColor: '#0D1015' },
-  circle: {
+  root: { flex: 1, backgroundColor: '#0C0F14', overflow: 'hidden' },
+  topFade: {
     position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    experimental_backgroundImage: 'linear-gradient(180deg, #0C0F14 0%, #0C0F14 62%, rgba(12, 15, 20, 0) 100%)',
+  },
+  lowFade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    experimental_backgroundImage: 'linear-gradient(180deg, rgba(12, 15, 20, 0) 0%, #0C0F14 100%)',
+  },
+  fill: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#0C0F14' },
+  circle: {
+    borderWidth: 2.5,
+    borderColor: '#4C6FE0',
+    // solid underneath, so the circle drawn in the picture never shows through the live text
+    backgroundColor: '#161B30',
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: '#4166D8',
-    experimental_backgroundImage: 'radial-gradient(circle, #4A4E5E 0%, #3A3E4E 45%, #262A3A 100%)',
-    boxShadow: '0 0 16px rgba(76, 111, 224, 0.55), inset 0 0 18px rgba(20, 24, 40, 0.6)',
+    experimental_backgroundImage: 'radial-gradient(circle, rgba(40, 48, 80, 0.97) 0%, rgba(18, 22, 40, 0.97) 75%)',
+    boxShadow: '0 0 18px rgba(76, 111, 224, 0.6), 0 0 44px rgba(76, 111, 224, 0.35), inset 0 0 22px rgba(76, 111, 224, 0.3)',
   },
-  selected: { fontFamily: F.bold, color: '#4166D8' },
-  code: { fontFamily: F.extrabold, color: '#F4F5F8' },
-  native: { fontFamily: F.regular, color: '#E5E7EE' },
-  size: { fontFamily: F.regular, color: '#9BA2B4' },
-  rack: { position: 'absolute', overflow: 'hidden', backgroundColor: '#161A23' },
-  tile: { justifyContent: 'center' },
-  tileOn: { borderColor: '#8EA6E6', backgroundColor: '#283150' },
-  tileOff: { borderColor: '#3A4050', backgroundColor: '#1B1F2A' },
-  tileName: { fontFamily: F.semibold, color: '#F4F5F8' },
-  dot: { color: '#8C9FD8' },
-  tileSize: { fontFamily: F.regular, color: '#7E869A' },
-  thumb: { position: 'absolute', left: 0, backgroundColor: '#5D78C8' },
+  selected: { fontFamily: F.bold, color: '#6E8EF5' },
+  code: { fontFamily: F.extrabold, color: '#F9FAFB' },
+  native: { fontFamily: F.regular, color: '#DCE6FF' },
+  size: { fontFamily: F.regular, color: '#A3ADC6' },
+  rack: {
+    position: 'absolute',
+    flexDirection: 'row',
+    overflow: 'hidden',
+    zIndex: 2,
+    borderWidth: 1,
+    borderColor: '#3A4460',
+    backgroundColor: '#121622',
+    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.55)',
+  },
+  rackFade: {
+    position: 'absolute',
+    left: 0,
+    right: 10,
+    bottom: 0,
+    experimental_backgroundImage: 'linear-gradient(180deg, rgba(18, 22, 34, 0) 0%, #121622 100%)',
+  },
+  tile: { justifyContent: 'center', borderWidth: 1 },
+  tileOn: {
+    borderColor: '#A1B9E9',
+    backgroundColor: '#1A2030',
+    experimental_backgroundImage: 'linear-gradient(rgba(52, 79, 170, 0.28), rgba(52, 79, 170, 0.28))',
+    boxShadow: '0 0 14px rgba(110, 142, 245, 0.35)',
+  },
+  tileOff: { borderColor: '#2E3548', backgroundColor: '#1C2130' },
+  tileName: { fontFamily: F.bold, color: '#F9FAFB' },
+  tileSize: { fontFamily: F.regular, color: '#A3ADC6' },
+  track: { flex: 1, borderRadius: 2, backgroundColor: '#1E2433' },
+  thumb: { position: 'absolute', left: 0, width: 3, borderRadius: 2, backgroundColor: '#77A1DD' },
+  button: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    experimental_backgroundImage: 'linear-gradient(180deg, #3E5BC2 0%, #344FAA 100%)',
+    boxShadow: '0 8px 24px rgba(52, 79, 170, 0.45)',
+  },
+  buttonText: { fontFamily: F.bold, color: '#FFFFFF' },
 });

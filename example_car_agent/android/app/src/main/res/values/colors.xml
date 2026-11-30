@@ -1,4 +1,6 @@
 <resources>
     <!-- src/redesign/theme.ts C.bg -->
     <color name="app_background">#060908</color>
+    <!-- behind the adaptive launcher icon (mipmap-anydpi-v26): the dark metal of the DaVoice logo's corners -->
+    <color name="ic_launcher_background">#1A1E26</color>
 </resources>
