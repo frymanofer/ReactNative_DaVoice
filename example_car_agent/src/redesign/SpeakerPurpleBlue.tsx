@@ -50,7 +50,7 @@ export default function SpeakerPurpleBlue({ hasSaved, onUseSaved, onCreate, onSk
         <View style={{ paddingHorizontal: d(16), gap: d(12) }}>
           {hasSaved ? (
             <>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onUseSaved} style={[styles.main, { height: d(72), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onUseSaved} style={[styles.main, { minHeight: d(72), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
                 <Svg width={d(26)} height={d(26)} viewBox="0 0 24 24">
                   <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 12l2 2 4-4" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </Svg>
@@ -59,7 +59,7 @@ export default function SpeakerPurpleBlue({ hasSaved, onUseSaved, onCreate, onSk
                   <Text style={[styles.optionSub, { fontSize: d(13) }]}>Recorded on this phone</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.second, { height: d(64), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.second, { minHeight: d(64), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
                 <Svg width={d(24)} height={d(24)} viewBox="0 0 24 24">
                   <Path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </Svg>
@@ -67,7 +67,7 @@ export default function SpeakerPurpleBlue({ hasSaved, onUseSaved, onCreate, onSk
               </TouchableOpacity>
             </>
           ) : (
-            <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.main, { height: d(76), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
+            <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.main, { minHeight: d(76), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
               <Svg width={d(26)} height={d(26)} viewBox="0 0 24 24">
                 <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 11v2M12 9v6M15 10.5v3" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </Svg>

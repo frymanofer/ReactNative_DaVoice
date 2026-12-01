@@ -157,7 +157,9 @@ export default function WakeWordPurpleBlue(p: WakeWordScreenProps) {
         {p.session?.onBack && <Button label="Back" flex={1} onPress={p.session.onBack} d={d} />}
         {p.session?.onContinue && <Button label="Continue" flex={2} onPress={p.session.onContinue} d={d} />}
         {!p.session && p.onSkipNarration && <Button label="Skip narration" flex={1} onPress={p.onSkipNarration} d={d} />}
-        {!p.session && !p.onSkipNarration && p.onSimulateWakeWord && <Button label="Simulate wake word" flex={1} onPress={p.onSimulateWakeWord} d={d} />}
+        {!p.session && !p.onSkipNarration && p.listening && p.onSimulateWakeWord && (
+          <Button label="Start without the wake word" flex={1} onPress={p.onSimulateWakeWord} d={d} />
+        )}
       </View>
     </View>
   );

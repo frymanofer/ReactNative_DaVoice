@@ -97,7 +97,7 @@ import { getLocalConfidence, getSelectedModel, listModels, setLocalConfidence, s
 import { currentLocalDemo } from './src/local_llm/demo';
 import type { LocalDemo } from './src/local_llm/demo';
 import { resetLocalAgent } from './src/agent/LocalAgent';
-import { DID_NOT_CATCH, isBareDone, isNoiseFragment } from './src/aichat/fragments';
+import { DID_NOT_CATCH, fixMisheardCommand, isBareDone, isNoiseFragment } from './src/aichat/fragments';
 import { setAIChatSentenceRewriter } from './src/aichat';
 import { deleteUnusedModelFiles } from './src/local_llm/ModelManager';
 import { LOCAL_LLM_CAR_TOOLS, LOCAL_LLM_LAYER2, LOCAL_LLM_LAYER2_MODEL } from './src/local_llm/constants';
@@ -1467,7 +1467,8 @@ function App(): React.JSX.Element {
     const sanitizedInput = dropWake ? dropWakePhrase(rawText, wakePrefix) : rawText;
     if (dropWake && !sanitizedInput) return; // only the wake phrase so far: the next words complete the request
     pendingWakeWordPrefixRef.current = null;
-    const userText = sanitizedInput.trim();
+    // "Said the temperature to 23" (speech recognition's "Set"): read as the command it is (src/aichat/fragments.ts)
+    const userText = fixMisheardCommand(sanitizedInput.trim(), appLanguageRef.current ?? 'en');
     if (!userText || aiChatInFlightRef.current) return;
 
     const now = Date.now();
@@ -2133,7 +2134,7 @@ function App(): React.JSX.Element {
       //  Restart detection after timeout
 
     };
-    devWakeWordRef.current = () => keywordCallback(modelName.replace(/\.(dm|onnx)$/, ''));   // DEV ONLY: the button below
+    devWakeWordRef.current = () => keywordCallback(modelName.replace(/\.(dm|onnx)$/, ''));   // the wake word screen's "Start without the wake word"
 
     const updateVoiceProps = async () => {
       const inst = myInstanceRef.current;
@@ -3387,7 +3388,8 @@ function App(): React.JSX.Element {
       language={languageEntry ? languageEntry.label.split(' (')[0] : appLanguageRef.current ?? ''}
       driverOnly={!!enrollmentJsonRef.current}
       onSkipNarration={!skipNarration ? handleSkipNarration : undefined}
-      onSimulateWakeWord={__DEV__ ? () => { void devWakeWordRef.current?.(); } : undefined}
+      // 2026-12-01: also in release builds ("Start without the wake word"): the same path as a heard wake word, for whoever can't say it
+      onSimulateWakeWord={() => { void devWakeWordRef.current?.(); }}
       onShareRecordings={shareLatestRecordings}
       session={
         shouldShowSpeechSessionCard
