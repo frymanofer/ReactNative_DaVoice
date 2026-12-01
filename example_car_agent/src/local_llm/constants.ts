@@ -7,6 +7,25 @@ import { CHAT_TEMPLATE_PRESETS } from './chatTemplates';
 // path ModelManager hands them.
 /** The car-agent example's model: the DaVoice Automotive Agent g3c_it3639. Car actions stay simulated. */
 export const LOCAL_LLM_DAVOICE_AUTOMOTIVE_G3C: ModelId = 'davoice-automotive-agent-0.6b-g3c-it3639';
+/** 2026-11-30 Automotive demo candidate (round 23): g12w_it1. Needs the round-23 core (describe_features, scope fixes, replyReserve). */
+export const LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W: ModelId = 'davoice-automotive-agent-0.6b-g12w-it1';
+
+/** The command scope's extra car words for the trunk and the steering wheel heater (round 20+ evaluations,
+ * Davoice_LLM_Training runs/auto20/trunk_domain_words.json; core std::regex, ECMAScript + icase). */
+export const CAR_TRUNK_DOMAIN_WORDS: string[] = [
+  '\\b(porta[ -]?malas?|portamalas?|bagageiro|frunk|trunk|tailgate|liftgate|tampa (traseira|dianteira|da mala|do porta[ -]?malas?)|mala (do carro|da frente|dianteira|traseira|aberta|fechada))\\b',
+  '\\b(abr\\w*|fech\\w*|fex\\w*|destrav\\w*|trav\\w*|levant\\w*|abaix\\w*|solt\\w*|liber\\w*|desc\\w*) (a |minha |essa )?(mala|traseira)\\b',
+  '\\b(open|close|shut|pop|unlock|lock)( up)? (the |my )?(front )?(boot|hatch)\\b',
+  '\\bvolante (quent\\w*|aquecid\\w*|gelad\\w*|fri[oa])\\b',
+];
+
+/** g12w's pre-warmed states: made on the S20 by this app; on R2 since 2026-12-01 (sha256 checked after the upload). */
+// en: made 2026-11-30 10:15 on the S20 (core r23b AAR f6ffc4ec, 3,988 tokens)
+const G12W_PREBUILT_STATES: LocalLLMModelConfig['prebuiltStates'] = {
+  en: { url: 'https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/prewarm/g12w_it1_prewarm_en.kvstate', sha256: 'db086b7906a7bad2cd91c3fa89033066bac7845aaf23d9e7a03c7c9a37af0969', sizeBytes: 457_440_261 },
+  // 2026-11-30 12:24: made on the S20 by this app (core r23b, app language pt-BR, 4,014 tokens)
+  'pt-BR': { url: 'https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/prewarm/g12w_it1_prewarm_pt-BR.kvstate', sha256: 'c538d5a768695e3ec503c0aaefeb0f86e63458dbd041070410b49de486746df8', sizeBytes: 460_422_565 },
+};
 
 export const BUILTIN_LOCAL_LLM_MODELS: LocalLLMModelConfig[] = [
   {
@@ -52,6 +71,43 @@ export const BUILTIN_LOCAL_LLM_MODELS: LocalLLMModelConfig[] = [
       en: { url: 'https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/prewarm/g3c_it3639_prewarm_en.kvstate', sha256: '75a35e15c774b9b63223b4b71e3283f6abffbf3b52e6343f16b04d9f26cd325f', sizeBytes: 426_699_589 },
       'pt-BR': { url: 'https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/prewarm/g3c_it3639_prewarm_pt-BR.kvstate', sha256: 'f794a202844afdcb754678ce092da729dbdc66377c5e39c78d81300c683f11a0', sizeBytes: 429_681_893 },
     },
+    isCustom: false,
+  },
+  {
+    // 2026-11-30 candidate for the next controlled Automotive demo release (on R2 since 2026-12-01):
+    // g12w_it1 = 0.7 * g10_it11333 + 0.3 * g11_it12160 (exact LoRA merge). Same settings as g3c plus the 24-tool list, the trunk scope
+    // words it was evaluated with and describe_features. The model file and its pre-warmed states download from R2 (sha256 checked).
+    // The default stays g3c: g12w is picked in the model picker; rollback = pick g3c again.
+    id: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W,
+    displayName: 'DaVoice Automotive Agent 0.6B (g12w test)',
+    filename: 'davoice-automotive-qwen3-0.6b-g12w-it1-q4_0.gguf',
+    url: 'https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/agent-llm/auto23_g12w_it1-q4_0.gguf',
+    sizeBytes: 381_565_920,
+    sha256: 'c120a24042d1255f7189e3a1b1e6b2beb72de3e675a22182145e8ad553e4dfea',
+    contextSize: 6144,
+    chatTemplate: CHAT_TEMPLATE_PRESETS.qwen3.template,
+    remoteAssistant: true,
+    usesRouter: false,
+    modelTools: true,
+    temperature: 0,
+    relevantMemory: false,
+    toolWording: 'h3d',
+    carToolsExtra: ['set_trunk', 'set_steering_wheel_heater'],
+    featuresTool: true,
+    callGuards: 'correct',
+    historyAsRun: true,
+    guidedToolCalls: true,
+    promptOrder: 'cache',
+    guardRetry: true,
+    maxOperations: 2,
+    historyTurns: 6,
+    compactToolResults: true,
+    // core r23c: 768 tokens for the reply (a tool call or a short sentence) instead of 1536, so the 6-turn history fits in 6144 (S20 pt-BR)
+    replyReserve: 768,
+    // the scope of every round-20+ evaluation: + the trunk / steering wheel words (Davoice_LLM_Training runs/auto20/trunk_domain_words.json)
+    scope: { enabled: true, localMaxWords: 10, strictMaxWords: 15, hardMaxWords: 22, domainWords: CAR_TRUNK_DOMAIN_WORDS },
+    undo: true,
+    prebuiltStates: G12W_PREBUILT_STATES,
     isCustom: false,
   },
 ];

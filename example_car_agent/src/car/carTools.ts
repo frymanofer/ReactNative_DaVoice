@@ -368,7 +368,11 @@ const HANDLERS: Record<string, Handler> = {
   },
   set_trunk: ({ which, action }) => {
     updateCar((s) => ({ ...s, [which === 'frunk' ? 'frunk' : 'trunk']: action }));
-    return done(L(`${which} ${action === 'close' ? 'closed' : 'open'}`, `${which === 'frunk' ? 'porta-malas dianteiro' : 'porta-malas'} ${action === 'close' ? 'fechado' : 'aberto'}`));
+    // spoken sentences (2026-11-30, g12w test: the trunk is in its tool list); pt tested 5/5 on brv3 (six words or more)
+    const front = which === 'frunk', closing = action === 'close';
+    return done(L(`${which} ${closing ? 'closed' : 'open'}`, `${front ? 'porta-malas dianteiro' : 'porta-malas'} ${closing ? 'fechado' : 'aberto'}`), {},
+      L(`I ${closing ? 'closed' : 'opened'} the ${front ? 'front trunk' : 'trunk'}.`,
+        front && !closing ? 'Deixei o porta-malas dianteiro aberto para você.' : `${closing ? 'Fechei' : 'Abri'} o porta-malas ${front ? 'dianteiro' : 'do carro'} para você.`));
   },
   set_charge_port: ({ action }) => {
     updateCar((s) => ({ ...s, chargePort: action }));
@@ -402,7 +406,8 @@ const HANDLERS: Record<string, Handler> = {
   },
   set_steering_wheel_heater: ({ on }) => {
     updateCar((s) => ({ ...s, wheelHeater: on !== false }));
-    return done(L(`steering wheel heater ${on === false ? 'off' : 'on'}`, `volante aquecido ${on === false ? 'desligado' : 'ligado'}`));
+    return done(L(`steering wheel heater ${on === false ? 'off' : 'on'}`, `volante aquecido ${on === false ? 'desligado' : 'ligado'}`), {},
+      L(`I turned ${on === false ? 'off' : 'on'} the steering wheel heater.`, `${on === false ? 'Desliguei' : 'Liguei'} o aquecimento do volante para você.`));
   },
   set_cabin_lights: ({ light, on, color }) => {
     if (light === 'reading') {
@@ -640,11 +645,12 @@ const ALL_H3D = (carToolsH3dJson.tools as any[]).map(toTool);
 export type CarToolWording = 'v1' | 'h3d';
 
 /** The car tools for Agent.setTools: the VW Brazil demo's (constants.ts LOCAL_LLM_CAR_TOOLS), or the whole catalog. */
-export function carTools(profile: 'vw_demo' | 'all', wording: CarToolWording = 'v1'): ToolDefinition[] {
+export function carTools(profile: 'vw_demo' | 'all', wording: CarToolWording = 'v1', extra: string[] = []): ToolDefinition[] {
   const all = wording === 'h3d' ? ALL_H3D : ALL;
   if (profile === 'all') return all;
-  // each wording's own profile (h3d adds set_dual_zone_temperature)
-  const keep = new Set(((wording === 'h3d' ? carToolsH3dJson : carToolsJson) as any).profiles.vw_demo as string[]);
+  // each wording's own profile (h3d adds set_dual_zone_temperature); `extra` = the model's carToolsExtra, kept in the catalog's order
+  // (the order the model was trained with: g12w's 24 = vw_demo + set_trunk + set_steering_wheel_heater)
+  const keep = new Set([...(((wording === 'h3d' ? carToolsH3dJson : carToolsJson) as any).profiles.vw_demo as string[]), ...extra]);
   return all.filter((t) => keep.has(t.name));
 }
 
