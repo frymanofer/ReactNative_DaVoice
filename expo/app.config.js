@@ -53,6 +53,9 @@ module.exports = {
         {
           android: {
             minSdkVersion: 29,
+            // phones only (as the car agent): no 32-bit or emulator libraries in the app (much smaller). For an x86_64
+            // emulator build, add 'x86_64' here.
+            buildArchs: ['arm64-v8a'],
           },
         },
       ],
@@ -62,11 +65,12 @@ module.exports = {
       [
         './plugins/withDaVoiceNativeAssets',
         {
-          // Only the models the app uses (TTS voices, wake word, speaker verification).
+          // Only the models needed before anything downloads (wake word, speaker verification). The TTS voices of every
+          // language, English and Brazilian Portuguese included, download on first use (language_packs.json).
           sourceDir: 'assets/models/local',
           iosBundleSubdir: 'DaVoiceModels',
           // The speech recognizer's bias list (phonetic alphabet etc.), read by name.
-          extraFiles: ['assets/stt_bias_conf/words_flattened.txt'],
+          extraFiles: ['assets/stt_bias_conf/words_flattened.txt', 'assets/stt_bias_conf/words_flattened.pt-BR.txt'],
         },
       ],
       // Voice cloning: the microphone recording and the audio file picker.

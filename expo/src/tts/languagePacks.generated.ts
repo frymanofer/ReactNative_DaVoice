@@ -8,7 +8,7 @@ export type LanguagePackFiles = { model: LanguagePackFile; embedder: LanguagePac
 export const LANGUAGE_PACK_BASE_URL = "https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/language-packs";
 
 /** The languages built into the app. */
-export const BUNDLED_LANGUAGES: AppLanguage[] = ["en","pt-BR"];
+export const BUNDLED_LANGUAGES: AppLanguage[] = [];
 
 /** The files of every language (bundled or downloaded). */
 export const LANGUAGE_FILES: Partial<Record<AppLanguage, LanguagePackFiles>> = {
@@ -60,12 +60,4 @@ export const LANGUAGE_FILES: Partial<Record<AppLanguage, LanguagePackFiles>> = {
 
 /** The bundled files: models by file name (in the native app, from assets/models/local), embedders by require(). */
 export const BUNDLED_LANGUAGE_FILES: Partial<Record<AppLanguage, { model: any; embedder: any }>> = {
-  "en": {
-    model: "model_ex2_rich_kate.dm",
-    embedder: require('../../assets/models/embedder_en.dm'),
-  },
-  "pt-BR": {
-    model: "model_ex2_portuguese_brv3.dm",
-    embedder: require('../../assets/models/embedder_brv3.dm'),
-  },
 };

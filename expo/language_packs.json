@@ -5,10 +5,7 @@
     "Every other language below is downloaded from baseUrl/<file>. metro.config.js runs scripts/generate-language-packs.js on every bundle; run it by hand with: node scripts/generate-language-packs.js"
   ],
   "baseUrl": "https://pub-27f94b1602c647ab95a601086cf52820.r2.dev/language-packs",
-  "bundled": [
-    "en",
-    "pt-BR"
-  ],
+  "bundled": [],
   "nativeModelsDir": "assets/models/local",
   "languages": {
     "en": {

@@ -293,8 +293,9 @@ export const LOCAL_LLM_NO_REMOTE_MESSAGE: Record<string, string> = {
   el: 'Πρέπει να το στείλω σε ένα απομακρυσμένο μοντέλο. Για να λειτουργήσει, ρυθμίστε ένα απομακρυσμένο μοντέλο στην εφαρμογή.',
 };
 
-/** The car tools the agent gets: 'vw_demo' = the Volkswagen Brazil demo's 17 (climate, windows, navigation, media/radio, seats,
- * vehicle status: shorter prompt, faster, fewer confusions), 'all' = the whole catalog (30, Automotive_Voice_Commands.docx). */
+/** The car tools the agent gets: 'vw_demo' = the Volkswagen Brazil demo's 22 (climate, windows, doors and locks, navigation,
+ * media/radio, seats, vehicle status: shorter prompt, faster, fewer confusions; plus the model's carToolsExtra, 24 for g12w),
+ * 'all' = the whole catalog (35 in the h3d wording). */
 export const LOCAL_LLM_CAR_TOOLS: 'vw_demo' | 'all' = 'vw_demo';
 
 /** The on-device layer 2 model: plain Qwen3-0.6B (the agent model before fine-tuning), which still answers

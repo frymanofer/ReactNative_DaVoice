@@ -20,10 +20,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
-    <!-- 1.0.2: the wake word library's microphone foreground service is never started by this app (it listens only while open), so
-         it and its permissions are removed: no foreground-service declaration for Google Play. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
 
     <queries>
         <intent>
@@ -77,6 +73,5 @@
            to Google Play). The wake word's microphone service stays. -->
       <service android:name="com.davoice.tts.PlaybackService" tools:node="remove" />
 
-        <service android:name="com.davoice.keywordsdetection.keywordslibrary.MicrophoneService" tools:node="remove" />
     </application>
 </manifest>
