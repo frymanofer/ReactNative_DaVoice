@@ -16,6 +16,7 @@ import {
 import { C, DESIGN_WIDTH, F, PRIMARY_GRADIENT, themedStyles, tint, primaryTint, useSkin } from './theme';
 import { CheckIcon, DownloadIcon } from './icons';
 import LanguagePurpleBlue from './LanguagePurpleBlue';
+import { MailIcon, OTHER_LANGUAGES_SUBTITLE, OTHER_LANGUAGES_TITLE, OtherLanguagesSheet } from './OtherLanguages';
 
 const HOOD = require('../../assets/images/redesign/hood_background_B.jpg');
 const HOOD_ASPECT = 996 / 572;
@@ -48,6 +49,7 @@ function LanguageHoodGreen({ languages, defaultId, onInstall }: LanguageScreenPr
     languages.some((l) => l.id === defaultId) ? defaultId : languages[0]?.id,
   );
   const current = languages.find((l) => l.id === picked) ?? languages[0];
+  const [contactOpen, setContactOpen] = useState(false);
   // The rack follows the app's language order (src/appflow.ts, best quality first); the default is preselected, not moved up.
   const rackOrder = languages;
 
@@ -194,7 +196,7 @@ function LanguageHoodGreen({ languages, defaultId, onInstall }: LanguageScreenPr
             <Text style={[styles.caption, { fontSize: d(12), lineHeight: d(12) * 1.4, marginTop: d(6) }]}>
               {languages.some((l) => l.tuned === false)
                 ? 'Tuned: full car agent. Basic: asks before every action.'
-                : 'Installs once and runs offline.'}
+                : 'Tuned for the car agent. Other languages: contact DaVoice.'}
             </Text>
           </View>
 
@@ -235,6 +237,19 @@ function LanguageHoodGreen({ languages, defaultId, onInstall }: LanguageScreenPr
                     </TouchableOpacity>
                   );
                 })}
+                {/* any other language: contact DaVoice (email or copy the address) */}
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Other languages: contact DaVoice"
+                  activeOpacity={0.75}
+                  onPress={() => setContactOpen(true)}
+                  style={[styles.tile, styles.tileContact]}>
+                  <Text style={styles.tileTitle} numberOfLines={1}>{OTHER_LANGUAGES_TITLE}</Text>
+                  <Text style={[styles.tileSize, { color: C.mintLight }]} numberOfLines={1}>{OTHER_LANGUAGES_SUBTITLE}</Text>
+                  <View style={styles.tileIcon}>
+                    <MailIcon size={16} color={C.mintLight} />
+                  </View>
+                </TouchableOpacity>
               </ScrollView>
               <View
                 pointerEvents="none"
@@ -275,6 +290,11 @@ function LanguageHoodGreen({ languages, defaultId, onInstall }: LanguageScreenPr
           </View>
         </>
       )}
+      <OtherLanguagesSheet
+        visible={contactOpen}
+        onClose={() => setContactOpen(false)}
+        palette={{ accent: C.emerald, accentText: C.mintLight, surface: '#0E1513', border: C.tileBorder, text: C.text, muted: C.text2 }}
+      />
     </View>
   );
 }
@@ -339,6 +359,7 @@ const styles = themedStyles(() => ({
     borderColor: C.tileBorder,
     experimental_backgroundImage: 'linear-gradient(180deg, #2C3D37 0%, #1F2C27 100%)',
   },
+  tileContact: { borderColor: C.tileBorder, borderStyle: 'dashed', backgroundColor: '#121A17' },
   tileTitle: { fontFamily: F.bold, fontSize: 14, color: '#FFFFFF' },
   tileSize: { fontFamily: F.regular, fontSize: 11, color: C.text2 },
   tileIcon: { position: 'absolute', right: 8, top: 18 },

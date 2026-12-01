@@ -117,6 +117,8 @@ import { connectMcpServer } from 'react-native-davoice-llm';
 import type { ToolDefinition } from 'react-native-davoice-llm';
 import CarCard from './src/car/CarCard';
 import LanguageHoodScreen from './src/redesign/LanguageHoodScreen';
+// The languages the first screen offers (the car agent is tuned for both); any other: contact DaVoice (src/redesign/OtherLanguages.tsx).
+const OFFERED_LANGUAGES: string[] = ['en', 'pt-BR'];
 import InstallSpeedometerScreen from './src/redesign/InstallSpeedometerScreen';
 import VoiceScreen from './src/redesign/VoiceScreen';
 import VoiceCloneScreen from './src/redesign/VoiceCloneScreen';
@@ -2674,7 +2676,8 @@ function App(): React.JSX.Element {
 
   // First of all: the language.
   if (!appLanguage) {
-    const hoodLanguages = APP_LANGUAGES.filter((language) => !language.hidden).map((language) => {
+    // 2026-12-01 (user): English and Brazilian Portuguese only; the list's last tile tells how to ask DaVoice for another language.
+    const hoodLanguages = APP_LANGUAGES.filter((language) => !language.hidden && OFFERED_LANGUAGES.includes(language.id)).map((language) => {
       const name = language.label.split(' (')[0];
       return {
         id: language.id,

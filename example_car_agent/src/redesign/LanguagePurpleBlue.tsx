@@ -16,10 +16,13 @@ import {
 import Svg, { Path, Rect } from 'react-native-svg';
 import { F } from './theme';
 import type { LanguageScreenProps } from './LanguageHoodScreen';
+import { MailIcon, OTHER_LANGUAGES_SUBTITLE, OTHER_LANGUAGES_TITLE, OtherLanguagesSheet } from './OtherLanguages';
+
+const CONTACT_PALETTE = { accent: '#3E5BC2', accentText: '#A1B9E9', surface: '#161B2A', border: '#3A4460', text: '#F9FAFB', muted: '#A3ADC6' };
 
 // The Purple Blue language screen, from the designer's files (Skin Puple Blue/source/Main.dc.html, screens/01_Language.png).
-// The picture (assets/lang_bg2.jpg -> lang_bg_blue.jpg) fills the width, top-aligned; its title, "11 languages" text and grille
-// logo are part of it. Its drawn status bar (top 26 pt) and drawn button (faded out from 560 pt) are hidden. On top, live: the
+// The picture (assets/lang_bg2.jpg -> lang_bg_blue.jpg) fills the width, top-aligned; its title and grille logo are part of it (its
+// painted "11 languages" caption was removed on 2026-12-01; the caption is live text). Its drawn status bar (top 26 pt) and drawn button (faded out from 560 pt) are hidden. On top, live: the
 // selected circle, the scrolling list and the "Initialize Voice Engine" button. Values in pt on the 390 x 844 design.
 const BG = require('../../assets/images/redesign/lang_bg_blue.jpg');
 const BG_W = 768, BG_H = 1376;
@@ -31,6 +34,7 @@ export default function LanguagePurpleBlue({ languages, defaultId, onInstall }: 
   const d = (v: number) => v * s;
   const [picked, setPicked] = useState(languages.some((l) => l.id === defaultId) ? defaultId : languages[0]?.id);
   const current = languages.find((l) => l.id === picked) ?? languages[0];
+  const [contactOpen, setContactOpen] = useState(false);
 
   // the selected ring breathes (dvRing, 2.8 s)
   const ring = useRef(new Animated.Value(0)).current;
@@ -65,6 +69,14 @@ export default function LanguagePurpleBlue({ languages, defaultId, onInstall }: 
       {/* fade the picture out from 560 pt (its drawn button below), then the background */}
       <View pointerEvents="none" style={[styles.lowFade, { top: d(560), height: d(80) }]} />
       <View pointerEvents="none" style={[styles.fill, { top: d(640) - 1 }]} />
+
+      {/* the caption (2026-12-01: English and Brazilian Portuguese only; the picture's painted "11 LANGUAGES" text was removed from it) */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: d(20), top: d(364), width: d(146) }}>
+        <Text style={[styles.captionEyebrow, { fontSize: d(10), letterSpacing: d(10) * 0.18 }]}>{`${languages.length} LANGUAGES`}</Text>
+        <Text style={[styles.caption, { fontSize: d(12), lineHeight: d(12) * 1.35, marginTop: d(4) }]}>
+          Tuned for the car agent. Other languages: contact DaVoice.
+        </Text>
+      </View>
 
       {/* the selected language, over the drawn circle */}
       <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: d(133), top: d(214), width: d(128), height: d(128) }}>
@@ -128,6 +140,19 @@ export default function LanguagePurpleBlue({ languages, defaultId, onInstall }: 
               </TouchableOpacity>
             );
           })}
+          {/* any other language: contact DaVoice (email or copy the address) */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Other languages: contact DaVoice"
+            activeOpacity={0.85}
+            onPress={() => setContactOpen(true)}
+            style={[styles.tile, { height: d(56), paddingLeft: d(12), paddingRight: d(32), borderRadius: d(12), gap: d(2) }, styles.tileContact]}>
+            <Text style={[styles.tileName, { fontSize: d(14) }]} numberOfLines={1}>{OTHER_LANGUAGES_TITLE}</Text>
+            <Text style={[styles.tileSize, { fontSize: d(12), color: '#A1B9E9' }]} numberOfLines={1}>{OTHER_LANGUAGES_SUBTITLE}</Text>
+            <View style={{ position: 'absolute', right: d(10), top: '50%', marginTop: -d(8.5) }}>
+              <MailIcon size={d(17)} color="#A1B9E9" />
+            </View>
+          </TouchableOpacity>
         </ScrollView>
         <View pointerEvents="none" style={[styles.rackFade, { height: d(36) }]} />
         <View pointerEvents="none" style={{ width: d(10), paddingTop: d(12), paddingBottom: d(12), paddingRight: d(4) }}>
@@ -149,6 +174,7 @@ export default function LanguagePurpleBlue({ languages, defaultId, onInstall }: 
         </Svg>
         <Text style={[styles.buttonText, { fontSize: d(16) }]}>Initialize Voice Engine</Text>
       </TouchableOpacity>
+      <OtherLanguagesSheet visible={contactOpen} onClose={() => setContactOpen(false)} palette={CONTACT_PALETTE} />
     </View>
   );
 }
@@ -208,6 +234,9 @@ const styles = StyleSheet.create({
     boxShadow: '0 0 14px rgba(110, 142, 245, 0.35)',
   },
   tileOff: { borderColor: '#2E3548', backgroundColor: '#1C2130' },
+  tileContact: { borderColor: '#3A4460', borderStyle: 'dashed', backgroundColor: '#141927' },
+  captionEyebrow: { fontFamily: F.bold, color: '#A1B9E9' },
+  caption: { fontFamily: F.regular, color: '#DCE6FF' },
   tileName: { fontFamily: F.bold, color: '#F9FAFB' },
   tileSize: { fontFamily: F.regular, color: '#A3ADC6' },
   track: { flex: 1, borderRadius: 2, backgroundColor: '#1E2433' },
