@@ -7,7 +7,7 @@ import { C, F, themedStyles, useSkin } from './theme';
 
 // The 3D car (assets/car3d/car3d_viewer.html, three.js) in a WebView. Display only: it reads CarState and never changes it.
 // Protocol: the viewer posts {type:'ready'}; then every onCarChange sends {type:'state', state, lastAction}.
-// Purple Blue loads the designer's blue viewer (Skin Puple Blue/3d/car3d_viewer_blue.html, same messages; it has no pause).
+// Purple Blue loads car3d_viewer_blue.html: the same engine (interior, heated seats, pause, 30 fps) in the designer's blue colors.
 const viewerSource = (file: string) =>
   Platform.OS === 'android' ? { uri: `file:///android_asset/${file}` } : { uri: `file://${RNFS.MainBundlePath}/${file}` };
 
