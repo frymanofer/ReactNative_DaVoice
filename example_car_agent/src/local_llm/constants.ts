@@ -77,7 +77,7 @@ export const BUILTIN_LOCAL_LLM_MODELS: LocalLLMModelConfig[] = [
     // 2026-11-30 candidate for the next controlled Automotive demo release (on R2 since 2026-12-01):
     // g12w_it1 = 0.7 * g10_it11333 + 0.3 * g11_it12160 (exact LoRA merge). Same settings as g3c plus the 24-tool list, the trunk scope
     // words it was evaluated with and describe_features. The model file and its pre-warmed states download from R2 (sha256 checked).
-    // The default stays g3c: g12w is picked in the model picker; rollback = pick g3c again.
+    // The app's default since 2026-12-01 (LOCAL_LLM_DEFAULT_MODEL below); g3c stays listed for a rollback.
     id: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W,
     displayName: 'DaVoice Automotive Agent 0.6B (g12w test)',
     filename: 'davoice-automotive-qwen3-0.6b-g12w-it1-q4_0.gguf',
@@ -112,13 +112,14 @@ export const BUILTIN_LOCAL_LLM_MODELS: LocalLLMModelConfig[] = [
   },
 ];
 
-// The default model (and the car demo's): g3c_it3639. Changing it switches every install to the new default once (ModelRegistry.ts).
-export const LOCAL_LLM_DEFAULT_MODEL: ModelId = LOCAL_LLM_DAVOICE_AUTOMOTIVE_G3C;
+// The default model (and the car demo's): g12w_it1 since 2026-12-01 (was g3c_it3639; there is no model picker in this app). Changing it
+// switches every install to the new default once (ModelRegistry.ts). Rollback = set it back to LOCAL_LLM_DAVOICE_AUTOMOTIVE_G3C.
+export const LOCAL_LLM_DEFAULT_MODEL: ModelId = LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W;
 
 /** The demo's model until the user picks another one (src/local_llm/demo.ts; this example has the car demo only). */
 export const LOCAL_LLM_DEMO_DEFAULT_MODEL: Record<'calories' | 'car', ModelId> = {
-  calories: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G3C,
-  car: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G3C,
+  calories: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W,
+  car: LOCAL_LLM_DAVOICE_AUTOMOTIVE_G12W,
 };
 
 /** The default before the registry recorded it. */

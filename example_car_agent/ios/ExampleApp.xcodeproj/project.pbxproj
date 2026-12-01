@@ -45,8 +45,8 @@
 		CA19F0142FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */; };
 		CA19F0152FD0000000C0FFEE /* Inter-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0132FD0000000C0FFEE /* Inter-ExtraBold.ttf */; };
 		CA19F0182FD0000000C0FFEE /* car3d_viewer.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0172FD0000000C0FFEE /* car3d_viewer.html */; };
-		CA19F01B2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */; };
 		CA19F0192FD0000000C0FFEE /* car3d_viewer.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F0172FD0000000C0FFEE /* car3d_viewer.html */; };
+		CA19F01B2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */; };
 		CA19F01C2FD0000000C0FFEE /* car3d_viewer_blue.html in Resources */ = {isa = PBXBuildFile; fileRef = CA19F01A2FD0000000C0FFEE /* car3d_viewer_blue.html */; };
 		DA622E986EEAF386C29B2DB1 /* libPods-ExampleAppShared-ExampleApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F0A0C25465C482554272BD68 /* libPods-ExampleAppShared-ExampleApp.a */; };
 /* End PBXBuildFile section */

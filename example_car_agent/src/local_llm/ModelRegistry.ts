@@ -53,7 +53,8 @@ async function readRegistry(): Promise<RegistryFile> {
         customModels: Array.isArray(parsed.customModels) ? parsed.customModels : [],
         defaultModelId: LOCAL_LLM_DEFAULT_MODEL,
         demo: parsed.demo === 'calories' || parsed.demo === 'car' ? parsed.demo : 'car',
-        selectedByDemo: parsed.selectedByDemo ?? {},
+        // a new default also replaces each demo's earlier pick (2026-12-01: g3c -> g12w; this app has no model picker)
+        selectedByDemo: newDefault ? {} : (parsed.selectedByDemo ?? {}),
         localConfidence: parseConfidenceSettings(parsed.localConfidence),
       };
     }

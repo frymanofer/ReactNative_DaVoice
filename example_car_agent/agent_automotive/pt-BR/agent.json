@@ -1256,7 +1256,7 @@
         "^(?=.*(?:carro|veículo|veiculo))(?=.*(?:operações|operacoes|o\\s+que\\s+(?:eu|a\\s+gente)\\s+(?:posso|pode|consigo)\\s+(?:fazer|pedir|falar)|me\\s+lista|lista\\s+o\\s+que)).*$"
       ],
       "replies": [
-        "No carro eu posso: navegar até um lugar, achar uma parada no caminho, dizer o horário de chegada e evitar pedágio ou trânsito. Ajustar a temperatura, a ventilação, a direção do ar e o desembaçador, ou é só me dizer que está com calor ou com frio. Abrir ou fechar os vidros e o teto solar. Abrir, fechar, trancar ou destrancar as portas. Aquecer ou ventilar o seu banco. Tocar música, sintonizar o rádio, trocar a fonte de áudio e mudar o volume. E dizer a autonomia, o combustível, a bateria, a pressão dos pneus ou as luzes de alerta."
+        "Posso fazer as seguintes operações no carro: navegar até um lugar, achar uma parada no caminho, dizer o horário de chegada e evitar pedágio ou trânsito. Ajustar a temperatura, a ventilação, a direção do ar e o desembaçador, ou é só me dizer que está com calor ou com frio. Abrir ou fechar os vidros e o teto solar. Abrir, fechar, trancar ou destrancar as portas. Aquecer ou ventilar o seu banco. Tocar música, sintonizar o rádio, trocar a fonte de áudio e mudar o volume. E dizer a autonomia, o combustível, a bateria, a pressão dos pneus ou as luzes de alerta."
       ]
     },
     {
@@ -1283,7 +1283,7 @@
         "(?:^|[.!?;]\\s+)\\W*(?:(?:ei|oi|olá|ola|ok|okay|então|entao|tá|ta|bom|e|mas|agora|beleza|tudo\\s+bem|por\\s+favor|aí|ai|afinal)\\W+(?:davoice\\W+)?)*(?:(?:você|voce|vc)\\s+)?(?:tem|existe|há|ha)\\s+(?:uma\\s+)?(?:lista|menu)\\s+(?:de|dos|das|com\\s+(?:os|as))\\s+(?:comandos|funções|funcoes|opções|opcoes|coisas\\s+que\\s+(?:você|voce|vc)\\s+(?:faz|pode\\s+fazer))(?:[\\s,]+(?:(?:por|pra|para)\\s+mim|(?:por|pra|para)\\s+(?:a\\s+gente|nós|nos)|aqui|agora|hoje|exatamente|então|entao|mesmo|aí|ai|por\\s+favor|de\\s+novo|no\\s+geral|em\\s+geral|no\\s+carro|neste\\s+carro|nesse\\s+carro|enquanto\\s+(?:eu\\s+)?dirijo|(?:com|usando|pelo|no|nesse|neste|através\\s+do|atraves\\s+do)\\s+(?:o\\s+)?(?:app|aplicativo|assistente|programa)|com\\s+(?:você|voce|vc|ele|ela|isso)|(?:com|usando|pelo)\\s+(?:esse|este|o\\s+seu|seu)\\s+(?:app|aplicativo|assistente)|de\\s+bom|de\\s+verdade|na\\s+verdade|afinal|ao\\s+todo|no\\s+total|tudo))*(?:\\s+(?:hein|né|ne|tá|ta))?\\W*$"
       ],
       "replies": [
-        "No carro eu posso: navegar até um lugar, achar uma parada no caminho, dizer o horário de chegada e evitar pedágio ou trânsito. Ajustar a temperatura, a ventilação, a direção do ar e o desembaçador, ou é só me dizer que está com calor ou com frio. Abrir ou fechar os vidros e o teto solar. Abrir, fechar, trancar ou destrancar as portas. Aquecer ou ventilar o seu banco. Tocar música, sintonizar o rádio, trocar a fonte de áudio e mudar o volume. E dizer a autonomia, o combustível, a bateria, a pressão dos pneus ou as luzes de alerta."
+        "Posso fazer as seguintes operações no carro: navegar até um lugar, achar uma parada no caminho, dizer o horário de chegada e evitar pedágio ou trânsito. Ajustar a temperatura, a ventilação, a direção do ar e o desembaçador, ou é só me dizer que está com calor ou com frio. Abrir ou fechar os vidros e o teto solar. Abrir, fechar, trancar ou destrancar as portas. Aquecer ou ventilar o seu banco. Tocar música, sintonizar o rádio, trocar a fonte de áudio e mudar o volume. E dizer a autonomia, o combustível, a bateria, a pressão dos pneus ou as luzes de alerta."
       ]
     },
     {
