@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StatusBar, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { F } from './theme';
 import type { InstallScreenProps } from './InstallSpeedometerScreen';
 
@@ -19,7 +19,6 @@ const arc = (from: number, to: number) => {
   const large = ((to - from) * SWEEP) / 100 > 180 ? 1 : 0;
   return `M${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2}`;
 };
-const AnimatedG = Animated.createAnimatedComponent(G);
 type StageState = 'todo' | 'active' | 'done' | 'failed';
 
 export default function InstallPurpleBlue(props: InstallScreenProps) {
@@ -80,14 +79,28 @@ export default function InstallPurpleBlue(props: InstallScreenProps) {
           <Path d={arc(0, Math.max(v, 0.5))} fill="none" stroke="#6E8EF5" strokeWidth={12} strokeLinecap="round" />
           {ticks}
           {labels}
-          <AnimatedG
-            rotation={needle.interpolate({ inputRange: [0, 100], outputRange: [START, START + SWEEP] }) as unknown as number}
-            originX={CX}
-            originY={CY}>
+        </Svg>
+        {/* Needle: rotated by an RN transform, not by animating the SVG `rotation` prop. react-native-svg's
+            G.setNativeProps rebuilds the transform from the changed prop only (no originX/originY), so an
+            animated rotation turns around the SVG's top-left corner and the needle leaves the dial.
+            The overlay is a 340x340 square whose center is the hub (CX, CY), the default transform origin. */}
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: dialW,
+            height: dialW,
+            transform: [{ rotate: needle.interpolate({ inputRange: [0, 100], outputRange: [`${START}deg`, `${START + SWEEP}deg`] }) }],
+          }}>
+          <Svg width={dialW} height={dialW} viewBox="0 0 340 340">
             <Path d="M170 164 L284 168.5 L284 171.5 L170 176 Z" fill="rgba(110, 142, 245, 0.45)" />
             <Path d="M170 166 L284 169 L284 171 L170 174 Z" fill="#F9FAFB" />
             <Path d="M170 167 L146 169 L146 171 L170 173 Z" fill="#4A5470" />
-          </AnimatedG>
+          </Svg>
+        </Animated.View>
+        <Svg pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }} width={dialW} height={dialH} viewBox="0 0 340 320">
           <Circle cx={CX} cy={CY} r={16} fill="#1E2433" stroke="#4A5470" strokeWidth={2} />
           <Circle cx={CX} cy={CY} r={8} fill="rgba(110, 142, 245, 0.35)" />
           <Circle cx={CX} cy={CY} r={5} fill="#6E8EF5" />
