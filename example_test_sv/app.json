@@ -1,0 +1,13 @@
+{
+  "name": "ExampleApp",
+  "displayName": "DaVoice SV Test",
+  "android": {
+    "packageName": "com.exampleapp"
+  },
+  "expo": {
+    "name": "example",
+    "plugins": [
+      "react-native-wakeword"
+    ]
+  }
+}
