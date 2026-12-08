@@ -105,6 +105,7 @@ import { DEFAULT_CONFIDENCE, type ConfidenceSettings, type TurnConfidence, type 
 import ConfidenceControls from './src/redesign/ConfidenceControls';
 import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, pendingOfferCalls, spokenModelQuestion } from './src/car/speechComposer';
 import { carTurnInput, noteCarReply, noteCarSpoken } from './src/car/followUp';
+import { answerWeather, detectWeatherQuestion, weatherFiller, type WeatherAsk } from './src/car/weather';
 
 /** How long a car request may take before the car says "Checking this, a moment please." (Otto's "Entendido."). */
 const CAR_ACK_AFTER_MS = 1200;
@@ -216,7 +217,7 @@ const FULL_AI_CHAT_STT_OPTIONS = {
 // library, so one license key validates for all of them (see the
 // local-llm-scaffold memory notes).
 const LOCAL_LLM_DEMO_LICENSE =
-  'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiYWI2MjM2NzY4Zjc3IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NTcxMTA3NTM2MiwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIl19LCJtb2RlbHMiOlsidHRzLyoiLCJ3dy8qIl19.E_wIYeJ-f0G-44szyCnmOQQSaGNw2g9WK-l-ChDAezbWI7vTALUot26taJDqUczfSiBnxF9x05LJQB13tWFANA';
+  'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiNGFlZDhkOGIxMzQ4IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NjE0NDQ4OTAwOSwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIiwiaW8uZnJ5bWFub2Zlci5jb20iXX0sIm1vZGVscyI6WyJ0dHMvKiIsInd3LyoiXX0.Kf7Msc8s1x7QeNQZARP-CnuZmXQZl_O77levg3MbqtjV5Bebe7hVSiUz6nzXPydaSuqN1RmNc2RMXNQTYFbZpw';
 let calledOnce = false;
 
 function App(): React.JSX.Element {
@@ -476,10 +477,11 @@ function App(): React.JSX.Element {
             setIsPermissionGranted(!!granted);
           } else {
             if (await hasIOSMicPermissions() != true) {
-              await requestIOSMicPermissions(20000);
+              // 0 = wait for the user's answer: a permission prompt never times out (2026-12-08)
+              await requestIOSMicPermissions(0);
             }
             if (await hasIOSSpeechRecognitionPermissions() != true) {
-              requestIOSSpeechRecognitionPermissions(20000)
+              await requestIOSSpeechRecognitionPermissions(0);   // awaited, no timeout: the prompt waits for the user
             }
             // Keep iOS behavior unchanged by Android-first permission gating.
             setIsPermissionGranted(true);
@@ -1553,6 +1555,7 @@ function App(): React.JSX.Element {
       // The car demo: what goes to the agent for these words (src/car/followUp.ts: an answer to the agent's own question goes with the
       // request it answers, a yes to a pending offer), or the app's own short reply ("never mind" -> "Okay.").
       let carInput: { text: string } | { reply: string } | null = null;
+      let weatherAsk: WeatherAsk | null = null;
       // "ja ja" / "sí sí" answering a Basic-language question is a yes, not noise
       if (useLocalLLM && isNoiseFragment(userText) && !(currentLocalDemo() === 'car' && normalizeYesNo(userText, appLanguageRef.current ?? 'en'))) {
         // STT noise ("The.", "But.", "Alma Alma."): not sent to the model (2026-11-10 phone).
@@ -1564,6 +1567,23 @@ function App(): React.JSX.Element {
       ) {
         console.log(`[AIChat][CAR] the app's own reply: "${userText}" -> ${carInput.reply}`);
         aiReply = carInput.reply;
+      } else if (
+        useLocalLLM && currentLocalDemo() === 'car' &&
+        (weatherAsk = detectWeatherQuestion(userText, appLanguageRef.current ?? 'en'))
+      ) {
+        // The weather (src/car/weather.ts): MET Norway, answered by the app; the model never sees it. A filler while it is fetched,
+        // then the answer, through the same sentence queue as the model's replies.
+        const language = appLanguageRef.current ?? 'en';
+        console.log(`[AIChat][WEATHER] "${userText}" -> ${JSON.stringify(weatherAsk)}`);
+        shouldUseStreaming = true;
+        aiChatStreamingActiveRef.current = true;
+        aiChatStreamGenerationDoneRef.current = false;
+        aiChatStreamSpeakingRef.current = false;
+        aiChatPendingSentenceBufferRef.current = '';
+        aiChatSpeechQueueRef.current = [];
+        sayWhileWaitingOnline(weatherFiller(language));
+        aiReply = await answerWeather(weatherAsk, language, { destination: getCarState().destination });
+        for (const sentence of aiReply.match(/[^.!?]+[.!?]+/g) ?? [aiReply]) aiChatSpeechQueueRef.current.push(sentence.trim());
       } else if (localModel && !isModelReady(localModel.id)) {
         // The model is still downloading or loading. Say so right away
         // instead of holding the turn (and the mic) until it is ready.
@@ -2173,9 +2193,9 @@ function App(): React.JSX.Element {
           listenerRef,
           myInstanceRef,
           keywordLicense:
-            'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiYWI2MjM2NzY4Zjc3IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NTcxMTA3NTM2MiwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIl19LCJtb2RlbHMiOlsidHRzLyoiLCJ3dy8qIl19.E_wIYeJ-f0G-44szyCnmOQQSaGNw2g9WK-l-ChDAezbWI7vTALUot26taJDqUczfSiBnxF9x05LJQB13tWFANA',
+            'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiNGFlZDhkOGIxMzQ4IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NjE0NDQ4OTAwOSwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIiwiaW8uZnJ5bWFub2Zlci5jb20iXX0sIm1vZGVscyI6WyJ0dHMvKiIsInd3LyoiXX0.Kf7Msc8s1x7QeNQZARP-CnuZmXQZl_O77levg3MbqtjV5Bebe7hVSiUz6nzXPydaSuqN1RmNc2RMXNQTYFbZpw',
           speechLicense:
-            'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiYWI2MjM2NzY4Zjc3IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NTcxMTA3NTM2MiwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIl19LCJtb2RlbHMiOlsidHRzLyoiLCJ3dy8qIl19.E_wIYeJ-f0G-44szyCnmOQQSaGNw2g9WK-l-ChDAezbWI7vTALUot26taJDqUczfSiBnxF9x05LJQB13tWFANA',
+            'DV2.eyJ2IjoyLCJraWQiOiJrMSIsImlkIjoiNGFlZDhkOGIxMzQ4IiwiY3VzdCI6IkRhVm9pY2UgZGVtbyBhcHAgUmVhY3ROYXRpdmVfRGFWb2ljZS9leGFtcGxlX2Nhcl9hZ2VudCAoZXhhY3QgYXBwIGlkcyBvbmx5KSIsImlhdCI6MTc5NjE0NDQ4OTAwOSwiZXhwIjoxODMwMjk3NjAwMDAwLCJwcm9kIjpbIioiXSwicGxhdCI6WyJhbmRyb2lkIiwiaW9zIl0sImFwcHMiOnsiYW5kcm9pZCI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50Il0sImlvcyI6WyJpby5kYXZvaWNlLnZvaWNlMnZvaWNlLmNhcmFnZW50IiwiaW8uZGF2b2ljZS52b2ljZTJ2b2ljZS5jYXJhZ2VudC5yZWxlYXNlIiwiaW8uZnJ5bWFub2Zlci5jb20iXX0sIm1vZGVscyI6WyJ0dHMvKiIsInd3LyoiXX0.Kf7Msc8s1x7QeNQZARP-CnuZmXQZl_O77levg3MbqtjV5Bebe7hVSiUz6nzXPydaSuqN1RmNc2RMXNQTYFbZpw',
           Speech,
           svChoice,
           enrollmentJsonPath: enrollmentJsonPathRef.current,

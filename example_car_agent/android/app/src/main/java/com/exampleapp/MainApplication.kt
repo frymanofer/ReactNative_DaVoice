@@ -23,6 +23,7 @@ class MainApplication : Application(), ReactApplication {
           // Manually add non-autolinkable packages here if needed
           add(WakewordRecordingSharePackage())
           add(VoiceRecorderPackage())
+          add(KeepAlivePackage())   // background listening: JS timers keep running off screen (KeepAlive.kt)
         }
 
       override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG

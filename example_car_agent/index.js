@@ -7,6 +7,7 @@ import { AppState } from 'react-native';
 // import BackgroundFetch from 'react-native-background-fetch';
 import { Platform } from 'react-native';
 import {name as appName} from './app.json';
+import { registerKeepAliveTask } from './src/wakeword/keepAlive';
 
 /*
 const startForegroundService = () => {
@@ -22,6 +23,8 @@ startForegroundService();
 
 // Ensure the environment is set up appropriately whether you load the app in Expo Go or in a native build
 AppRegistry.registerComponent(appName, () => App);
+// Background listening (Android): keeps JavaScript timers running while the app is off screen (src/wakeword/keepAlive.ts)
+registerKeepAliveTask();
 
 /*
   // Background Fetch setup for iOS

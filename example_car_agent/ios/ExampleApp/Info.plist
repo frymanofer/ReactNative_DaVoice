@@ -43,6 +43,10 @@
 	<string></string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Allow $(PRODUCT_NAME) to access your microphone</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your approximate location is used only to tell you the weather where you are.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Allow $(PRODUCT_NAME) to access your photo library when you choose to attach images.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

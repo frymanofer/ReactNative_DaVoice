@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Weather (src/car/weather.ts): approximate location only, asked the first time the driver asks for the weather without naming a place -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <!-- Required for microphone access in Android 14 -->
     <!-- <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
     <uses-permission android:name="android.permission.CAPTURE_MEDIA_OUTPUT"/> -->
@@ -73,5 +75,9 @@
            to Google Play). The wake word's microphone service stays. -->
       <service android:name="com.davoice.tts.PlaybackService" tools:node="remove" />
 
+        <!-- background listening: a headless JS task keeps the JavaScript timers running off screen (KeepAlive.kt) -->
+        <service android:name=".KeepAliveService" android:exported="false" android:stopWithTask="false" />
+        <!-- swiping the app away from Recents closes it: the wake word's microphone service stops with the task -->
+        <service android:name="com.davoice.keywordsdetection.keywordslibrary.MicrophoneService" android:stopWithTask="true" tools:node="merge" />
     </application>
 </manifest>

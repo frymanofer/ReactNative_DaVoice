@@ -12,14 +12,15 @@
   },
   "dependencies": {
     "@react-native-community/cli": "^20.0.2",
+    "@react-native-community/geolocation": "3.4.0",
     "jetifier": "^2.0.0",
     "react": "19.1.1",
     "react-native": "0.82.0",
-    "react-native-davoice": "1.0.144",
+    "react-native-davoice": "1.0.145",
     "react-native-davoice-llm": "1.0.22",
     "react-native-fs": "^2.20.0",
     "react-native-svg": "15.16.1",
-    "react-native-wakeword": "1.1.176",
+    "react-native-wakeword": "1.1.177",
     "react-native-webview": "14.0.1",
     "tweetnacl": "1.0.3"
   },

@@ -10,6 +10,8 @@ A focused example of an on-device voice assistant for a car. It runs the whole v
 
 The car is **simulated** (the card on the screen). This example does not control a real vehicle.
 
+**Try it without building:** this example is published as [DaVoice: AI Car Voice Agent on Google Play](https://play.google.com/store/apps/details?id=io.davoice.voice2voice.caragent) (Android).
+
 ## Flow
 
 1. **Language**: pick the language for speech recognition and the voices. Every language, English and Brazilian
