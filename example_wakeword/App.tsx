@@ -76,7 +76,8 @@ function App(): React.JSX.Element {
 
         let granted = await hasIOSMicPermissions();
         if (!granted) {
-          granted = await requestIOSMicPermissions(20000);
+          // 0 = wait for the user's answer: a permission prompt never times out (2026-12-08)
+          granted = await requestIOSMicPermissions(0);
         }
         if (isMountedRef.current) {
           setHasPermission(!!granted);

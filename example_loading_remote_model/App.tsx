@@ -266,13 +266,14 @@ function App(): React.JSX.Element {
             const hadMic = await hasIOSMicPermissions();
             console.log('[WakewordFlow] ios mic permission already granted ->', hadMic);
             if (hadMic != true) {
-              await requestIOSMicPermissions(20000);
+              // 0 = wait for the user's answer: a permission prompt never times out (2026-12-08)
+              await requestIOSMicPermissions(0);
               console.log('[WakewordFlow] ios mic permission requested');
             }
             const hadSpeech = await hasIOSSpeechRecognitionPermissions();
             console.log('[WakewordFlow] ios speech recognition permission already granted ->', hadSpeech);
             if (hadSpeech != true) {
-              requestIOSSpeechRecognitionPermissions(20000)
+              await requestIOSSpeechRecognitionPermissions(0);   // awaited, no timeout: the prompt waits for the user
             }
             // Keep iOS behavior unchanged by Android-first permission gating.
             setIsPermissionGranted(true);
