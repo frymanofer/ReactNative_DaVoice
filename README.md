@@ -18,6 +18,8 @@ For teams searching for **React Native text to speech**, **React Native speech t
 
 By [DaVoice.io](https://davoice.io)
 
+**Try it on your phone, no build needed:** [DaVoice: AI Car Voice Agent on Google Play](https://play.google.com/store/apps/details?id=io.davoice.voice2voice.caragent) (Android). It is the [`example_car_agent`](example_car_agent) app from this repository: say "Hey DaVoice" and talk to a simulated car, with everything running on the phone.
+
 ## Why this repository exists
 
 Most mobile voice stacks break down when you try to combine:

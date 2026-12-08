@@ -75,3 +75,27 @@ SOFTWARE.
 https://sqlite.org
 
 SQLite is in the public domain (https://sqlite.org/copyright.html); no license is required.
+
+## Weather in the car agent example (`example_car_agent/src/car/weather.ts`)
+
+The car agent answers weather questions with online data. Nothing is bundled; the app asks these services when the driver asks.
+
+### MET Norway (Norwegian Meteorological Institute)
+
+https://api.met.no (Locationforecast 2.0)
+
+Weather data from MET Norway, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/) and the Norwegian Licence for Open Government Data (NLOD 2.0).
+The app identifies itself with its User-Agent, as MET Norway's terms of service ask (https://api.met.no/doc/TermsOfService).
+
+### OpenStreetMap Nominatim (place names)
+
+https://nominatim.openstreetmap.org
+
+Place search © OpenStreetMap contributors, data available under the Open Database License (ODbL 1.0,
+https://opendatacommons.org/licenses/odbl/1-0/), https://www.openstreetmap.org/copyright.
+Used within the Nominatim usage policy (https://operations.osmfoundation.org/policies/nominatim/).
+
+### @react-native-community/geolocation
+
+https://github.com/michalchudziak/react-native-geolocation, MIT License. Used for the phone's approximate location.
