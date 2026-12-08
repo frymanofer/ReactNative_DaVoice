@@ -20,7 +20,7 @@ function render(value: ConversationSettings) {
 
 describe('ConversationSettingsPanel', () => {
   it('just talk: the free mode timeouts, no wake-word rows', () => {
-    const { labels } = render(DEFAULT_CONVERSATION_SETTINGS);
+    const { labels } = render({ ...DEFAULT_CONVERSATION_SETTINGS, wakeWord: false });
     const l = labels();
     expect(l).toContain('Stop listening after: Never');
     expect(l).toContain('End of speech: 2 s');
@@ -44,7 +44,7 @@ describe('ConversationSettingsPanel', () => {
   });
 
   it('every tap changes only its own setting', () => {
-    const base = DEFAULT_CONVERSATION_SETTINGS;
+    const base = { ...DEFAULT_CONVERSATION_SETTINGS, wakeWord: false };
     const a = render(base);
     a.press('Turns: Interrupt');
     expect(a.onChange).toHaveBeenLastCalledWith({ ...base, interrupt: true });
@@ -59,8 +59,8 @@ describe('ConversationSettingsPanel', () => {
     const b = render(wake);
     b.press('Pre-fetch: Off');
     expect(b.onChange).toHaveBeenLastCalledWith({ ...wake, wakeWordMode: { ...wake.wakeWordMode, preFetchMs: 0 } });
-    b.press('Follow-up without the wake word: 15 s');
-    expect(b.onChange).toHaveBeenLastCalledWith({ ...wake, wakeWordMode: { ...wake.wakeWordMode, followUpMs: 15000 } });
+    b.press('Follow-up without the wake word: 30 s');
+    expect(b.onChange).toHaveBeenLastCalledWith({ ...wake, wakeWordMode: { ...wake.wakeWordMode, followUpMs: 30000 } });
     b.press('End of speech: 3 s');
     expect(b.onChange).toHaveBeenLastCalledWith({ ...wake, wakeWordMode: { ...wake.wakeWordMode, endOfSpeechMs: 3000 } });
     const sw = b.tree.root.find((n) => n.props.accessibilityLabel === 'Wake word stops the agent' && typeof n.props.onValueChange === 'function');

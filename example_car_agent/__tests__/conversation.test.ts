@@ -55,14 +55,14 @@ class FakeClock {
 }
 
 describe('conversation settings', () => {
-  it('defaults keep the behaviour from before the settings: just talk, take turns, 1.5 s, never sleeps', () => {
+  it('defaults: the wake word before each request (2026-12-08), take turns, 1.5 s, 15 s to answer a question', () => {
     expect(DEFAULT_CONVERSATION_SETTINGS).toEqual({
       interrupt: false,
-      wakeWord: false,
-      wakeWordMode: { endOfSpeechMs: 1500, listenMs: 8000, followUpMs: 8000, preFetchMs: 2000, stopWord: false },
+      wakeWord: true,
+      wakeWordMode: { endOfSpeechMs: 1500, listenMs: 8000, followUpMs: 15000, preFetchMs: 1000, stopWord: false },
       freeMode: { endOfSpeechMs: 1500, idleMs: 0 },
     });
-    expect(describeConversation(DEFAULT_CONVERSATION_SETTINGS)).toBe('Just talk · take turns');
+    expect(describeConversation(DEFAULT_CONVERSATION_SETTINGS)).toBe('Wake word · take turns');
   });
 
   it('normalize fills, clamps and drops what it does not know', () => {
@@ -77,7 +77,7 @@ describe('conversation settings', () => {
     });
     expect(s).toEqual({
       interrupt: true,
-      wakeWord: false,
+      wakeWord: true,
       wakeWordMode: { endOfSpeechMs: 500, listenMs: 7000, followUpMs: 0, preFetchMs: 3000, stopWord: false },
       freeMode: { endOfSpeechMs: 1500, idleMs: 0 },
     });
@@ -111,7 +111,7 @@ describe('conversation settings', () => {
   });
 
   it('the end of speech follows the selected mode', () => {
-    const s = normalizeConversationSettings({ wakeWordMode: { endOfSpeechMs: 1500 }, freeMode: { endOfSpeechMs: 3000 } });
+    const s = normalizeConversationSettings({ wakeWord: false, wakeWordMode: { endOfSpeechMs: 1500 }, freeMode: { endOfSpeechMs: 3000 } });
     expect(endOfSpeechMs(s)).toBe(3000);
     expect(endOfSpeechMs({ ...s, wakeWord: true })).toBe(1500);
   });
@@ -133,11 +133,19 @@ describe('interrupt rule (conversation_barge_in.json)', () => {
 
 type Step = { do: string; rearm?: boolean; ms?: number; text?: string; agent?: string; reply?: string; returns?: boolean; settings?: any; log?: string[]; phase?: string };
 
+// The settings the shared flows (also run by the Flutter apps) were written for: the defaults before 2026-12-08 (just talk, an 8 s
+// follow-up, a 2 s pre-fetch). The app's defaults changed (wake word, 15 s, 1 s); the flows stay the same, so they run on top of these.
+const FLOW_BASE_SETTINGS: ConversationSettings = {
+  ...DEFAULT_CONVERSATION_SETTINGS,
+  wakeWord: false,
+  wakeWordMode: { ...DEFAULT_CONVERSATION_SETTINGS.wakeWordMode, followUpMs: 8000, preFetchMs: 2000 },
+};
+
 describe('conversation controller (conversation_flow.json)', () => {
   it.each(flows as { name: string; settings: any; steps: Step[] }[])('$name', async (flow) => {
     const clock = new FakeClock();
     const log: string[] = [];
-    let settings: ConversationSettings = normalizeConversationSettings(merge(DEFAULT_CONVERSATION_SETTINGS, flow.settings));
+    let settings: ConversationSettings = normalizeConversationSettings(merge(FLOW_BASE_SETTINGS, flow.settings));
     const c = new ConversationController(
       {
         openMic: (ms) => void log.push(`openMic:${ms}`),
@@ -224,6 +232,26 @@ describe('microphone line', () => {
     expect(conversationHint('busy', 'Hey Coach', false)).toBe('Answering… tap to stop');
     expect(conversationHint('off', 'Hey Coach', false)).toBe('“Hey Coach” + your command');
     expect(['off', 'listening', 'busy', 'asleep'].filter((p) => conversationTapEnabled(p as any))).toEqual(['busy', 'asleep']);
+  });
+});
+
+// RN only for now (the shared fixture also runs in Flutter): Android STT's misreadings of the pre-fetched wake word (2026-12-08 S20)
+describe('wake phrase: Android STT misreadings', () => {
+  it.each([
+    ['Boys, can you open all the doors please?', 'can you open all the doors please?'],
+    ['Hey boys open the trunk', 'open the trunk'],
+    ['Voice. Can you open all the doors please?', 'Can you open all the doors please?'],
+    ['You open all the door, please.', 'You open all the door, please.'],
+    ['Boys', ''],
+    ['Hate the voice. Can you open the doors?', 'Can you open the doors?'],
+    ['Hide the voice, lock the car', 'lock the car'],
+    ['High da voice open the trunk', 'open the trunk'],
+    ['Take the voice. Can you lock the doors?', 'Can you lock the doors?'],
+    ['Hide the car keys', 'Hide the car keys'],
+    ['Take me home', 'Take me home'],
+    ['Lower the voice volume', 'Lower the voice volume'],
+  ])('"%s" -> "%s"', (text, out) => {
+    expect(dropWakePhrase(text, 'Hey Davoice')).toBe(out);
   });
 });
 

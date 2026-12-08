@@ -13,7 +13,7 @@ function screen(phase: 'off' | 'listening' | 'busy' | 'asleep', onTapToTalk = je
       <CarAgentScreen
         language="en" voice="Rich" wakePhrase="Hey Coach" heard="" reply="" working={false} ignored={false} modelName="m"
         localConfidence={DEFAULT_CONFIDENCE} onBack={jest.fn()} onResetChat={jest.fn()} onChangeModel={jest.fn()}
-        onChangeConfidence={jest.fn()} conversation={DEFAULT_CONVERSATION_SETTINGS} onChangeConversation={jest.fn()}
+        onChangeConfidence={jest.fn()} conversation={{ ...DEFAULT_CONVERSATION_SETTINGS, wakeWord: false }} onChangeConversation={jest.fn()}
         conversationPhase={phase} onTapToTalk={onTapToTalk}
       />,
     );

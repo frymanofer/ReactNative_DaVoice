@@ -202,6 +202,11 @@ function defaultTTSVoiceForLanguage(language: AppLanguage): TTSVoiceChoice {
 }
 
 const SPEECH_INIT_TIMEOUT_MS = 120000;
+// The speech recognizer's speaker-verification gate (react-native-davoice setSpeakerGateTiming; the wake word keeps its own).
+// hangoverMs 400: the gate closes 0.4 s after the owner's last matching check (Android's default 1000 let a loud TV's words in right
+// after the request, 2026-12-08 S20: "Can you open the doors The way to fight?"). decisionIntervalMs 0: check every frame (Android's
+// default 500 opens the gate later, so a short "Hi" could be lost). Both are iOS's own defaults; pre-roll stays the library's.
+const STT_SPEAKER_GATE_TIMING = { hangoverMs: 400, decisionIntervalMs: 0 };
 // Id of the app's single enrolled speaker (live speaker-verification API).
 const SV_SPEAKER_ID = 'user';
 const TTS_INPUT_ACCESSORY_ID = 'ttsInputAccessory';
@@ -2154,6 +2159,46 @@ function App(): React.JSX.Element {
       //  Restart detection after timeout
 
     };
+    // Setup done: the car screen opens at once and waits for the wake word there (2026-12-08, user: no wake-word screen before the
+    // conversation). The same path as the first wake word, without its recording or the "Heard" flash; the wake word is paused here
+    // as that path pauses it, and the conversation arms it again (controller.enter, the wake-word mode).
+    const openCarConversation = async () => {
+      if (conversationRef.current?.active) return;
+      const isFirstCall = isFirstKeywordCallbackRef.current;
+      isFirstKeywordCallbackRef.current = false;
+      pendingWakeWordPrefixRef.current = null;
+      try {
+        await myInstanceRef.current?.pauseDetection(false);
+      } catch (error) {
+        console.log('[CarScreen] pauseDetection before the car screen failed (ignored):', error);
+      }
+      try {
+        await prepareWakewordSpeechSession({
+          isFirstCall,
+          enrollmentJsonRef,
+          setShowSVPrompt,
+          setSvRunning,
+          svElapsedIntervalRef,
+          setAppModeChoice,
+          setSpeechSessionUIActive,
+          clearSpeechSentenceUI,
+          Speech,
+          setShowAppModePrompt,
+          appModeChoiceResolverRef,
+          selectedAppModeRef,
+          waitForIdle,
+          setCurrentSpeechSentence,
+          setIsSpeakerIdentificationActive,
+          speechLibraryInitializedRef,
+        });
+      } catch (err) {
+        console.error('[CarScreen] preparing the speech session failed:', err);
+      }
+      setAiChatStatus('Preparing chat mode...');
+      setAiChatTranscript('');
+      setAiChatResponse('');
+      await enterFullAIChatMode();
+    };
     devWakeWordRef.current = () => keywordCallback(modelName.replace(/\.(dm|onnx)$/, ''));   // the wake word screen's "Start without the wake word"
 
     const updateVoiceProps = async () => {
@@ -2222,6 +2267,13 @@ function App(): React.JSX.Element {
           return;
         }
 
+        try {
+          const gate = await Speech.setSpeakerGateTiming(STT_SPEAKER_GATE_TIMING);
+          console.log('[SV] STT speaker gate timing', JSON.stringify(gate));
+        } catch (e) {
+          console.warn('[SV] setSpeakerGateTiming failed (library defaults kept):', e);
+        }
+
         // Bootstrap already resumed detection after loading the speech packages.
         // No narration in this example: speakStartupNarration([]) only pauses speech recognition and applies the selected voice.
         await speakStartupNarration([]);
@@ -2283,7 +2335,7 @@ function App(): React.JSX.Element {
 
         await speakStartupNarration([], { interruptOnWakeword: false });
         startupInProgressRef.current = false;
-        setMessage(`Say the wake word "${wakeWords}" to continue.`);
+        await openCarConversation();
 
       } catch (error) {
         if (Platform.OS === 'android') {

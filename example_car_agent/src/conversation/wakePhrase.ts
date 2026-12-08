@@ -7,12 +7,17 @@
  * voice", "Hey da voice", "Hello voice").
  */
 const SOUNDS_LIKE: Record<string, string[][]> = {
-  hey: [['hey'], ['hi'], ['hay'], ['hei'], ['a'], ['okay'], ['ok']],
+  // Android STT on the pre-fetched "Hey" (2026-12-08 S20: "Hate the voice. Can you open the doors?", "Hide the voice", "Take the voice"). These count
+  // only in front of the next word of the phrase ("Hate the voice ..."), never alone ("Hide the car" stays).
+  hey: [['hey'], ['hi'], ['hay'], ['hei'], ['a'], ['okay'], ['ok'], ['hate'], ['hide'], ['high'], ['heat'], ['hit'], ['he'], ['take']],
   hello: [['hello'], ['hallo'], ['hullo'], ['hola'], ['allo'], ['hey'], ['hi']],
   coach: [['coach'], ['couch'], ['koch'], ['coachs'], ['coaches']],
   davoice: [
     ['davoice'], ['da', 'voice'], ['the', 'voice'], ['de', 'voice'], ['devoice'], ['divoice'], ['dvoice'], ['d', 'voice'],
     ['davoices'], ['the', 'voices'], ['voice'], ['voices'], ['davos'], ['davis'],
+    // Android STT on the pre-fetched wake word (2026-12-08 S20: "Boys, can you open all the doors please?"). Not "you": a request
+    // can start with it.
+    ['boys'], ['boy'],
   ],
 };
 /** A first word that counts alone ("Hey, open the window"); "a" or "ok" only count in front of the next word of the phrase. */

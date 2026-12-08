@@ -14,7 +14,7 @@ it('the gear shows over a setup screen and opens the conversation settings; a ch
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(
-      <WithSettingsGear value={DEFAULT_CONVERSATION_SETTINGS} onChange={onChange} wakePhrase="Hey Coach">
+      <WithSettingsGear value={{ ...DEFAULT_CONVERSATION_SETTINGS, wakeWord: false }} onChange={onChange} wakePhrase="Hey Coach">
         <Text>Say “Hey Coach”</Text>
       </WithSettingsGear>,
     );
@@ -40,7 +40,7 @@ it('Cancel drops the draft', () => {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(
-      <WithSettingsGear value={DEFAULT_CONVERSATION_SETTINGS} onChange={onChange} wakePhrase="Hey Coach">
+      <WithSettingsGear value={{ ...DEFAULT_CONVERSATION_SETTINGS, wakeWord: false }} onChange={onChange} wakePhrase="Hey Coach">
         <Text>screen</Text>
       </WithSettingsGear>,
     );
