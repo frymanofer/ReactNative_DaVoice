@@ -38,7 +38,7 @@ function SpeakerGreen({ hasSaved, onUseSaved, onCreate, onSkip, notice }: Speake
         style={styles.heading}
         eyebrow="Step 3 of 5"
         title="Isolate your voice?"
-        subtitle="The agent answers only you."
+        subtitle="(No interruption from other speakers)"
       />
       <View style={styles.body}>
         {!!notice && (

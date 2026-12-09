@@ -1,0 +1,13 @@
+[
+  {"text": "Data voice hit the driver's seat to low Te.", "sent": "Data voice hit the driver's seat to low The?", "expect": ""},
+  {"text": "Data voice hit the driver's seat to low. Hey Dar!", "sent": "Data voice hit the driver's seat to low Te.", "expect": "Hey Dar!"},
+  {"text": "Data voice hit the driver's seat to low. Hey, Dar Voice heat the driver's seat to medium?", "sent": "Data voice hit the driver's seat to low Te.", "expect": "Hey, Dar Voice heat the driver's seat to medium?"},
+  {"text": "Open the driver window", "sent": "Open the driver window", "expect": ""},
+  {"text": "Open the driver window. Yes", "sent": "Open the driver window", "expect": "Yes"},
+  {"text": "Open the driver windows yes please", "sent": "Open the driver window", "expect": "yes please"},
+  {"text": "Close the sunroof", "sent": "Open the driver window", "expect": null},
+  {"text": "Open the trunk", "sent": "Open the driver window", "expect": null},
+  {"text": "Yes", "sent": "Open the driver window", "expect": null},
+  {"text": "Abre o vidro do motorista. Sim", "sent": "Abre o vidro do motorista", "expect": "Sim"},
+  {"text": "Lock", "sent": "Lock", "expect": null}
+]

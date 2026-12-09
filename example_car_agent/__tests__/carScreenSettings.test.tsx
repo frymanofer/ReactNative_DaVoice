@@ -1,6 +1,7 @@
 // The car screen opens its settings sheet (gear) with the conversation section, and the microphone line follows the
 // conversation (asleep: tap to talk).
 import React from 'react';
+import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import CarAgentScreen from '../src/redesign/CarAgentScreen';
 import { DEFAULT_CONVERSATION_SETTINGS } from '../src/conversation/settings';
@@ -20,8 +21,13 @@ function screen(phase: 'off' | 'listening' | 'busy' | 'asleep', onTapToTalk = je
   });
   return tree;
 }
-const texts = (tree: ReactTestRenderer.ReactTestRenderer) =>
-  tree.root.findAll((n) => typeof n.props.children === 'string').map((n) => n.props.children as string);
+// a text with parts in other styles (the bold wake phrase) is read whole, as on screen
+const flat = (c: any): string =>
+  typeof c === 'string' || typeof c === 'number' ? String(c) : Array.isArray(c) ? c.map(flat).join('') : c?.props ? flat(c.props.children) : '';
+const texts = (tree: ReactTestRenderer.ReactTestRenderer) => [
+  ...tree.root.findAll((n) => typeof n.props.children === 'string').map((n) => n.props.children as string),
+  ...tree.root.findAllByType(Text).map((n) => flat(n.props.children)),
+];
 
 describe('car screen conversation settings', () => {
   it('the gear opens the sheet with CONVERSATION and MODEL', () => {

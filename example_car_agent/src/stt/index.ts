@@ -1,5 +1,6 @@
 import { DeviceEventEmitter, Platform } from 'react-native';
 import { noteSpeechResult } from '../speaker_verification/currentSpeaker';
+import { noteSentSpeech, withoutCarriedOver } from '../conversation/carryOver';
 import { getTTSLanguage } from '../tts';
 import { silenceFor } from './endOfSpeech';
 
@@ -189,7 +190,8 @@ export function registerSpeechHandlers({
     }
 
     if (!isSpeechResultsAllowed || showAppModePrompt || isTTSTestMode || isSpeakerVerificationActive || isAwaitingWakeWord) return;
-    const curr = e.value?.[0];
+    // without the already-sent request the recognizer may still carry at its front (src/conversation/carryOver.ts)
+    const curr = e.value?.[0] ? withoutCarriedOver(e.value[0]) : e.value?.[0];
     if (busyAndNotInterrupting(curr)) return;
     if (curr && curr.trim()) onUserSpeech?.(curr);
     if (Platform.OS === 'ios') {
@@ -216,6 +218,7 @@ export function registerSpeechHandlers({
       if (isFullAIChatMode) {
         if (newText === lastProcessedRef.current) return;
         console.log('[AIChat] silence timeout reached, sending:', newText);
+        noteSentSpeech(newText);
         await processAIChatTurn(newText);
         return;
       }
@@ -259,7 +262,7 @@ export function registerSpeechHandlers({
       return;
     }
 
-    const current = e.value?.[0]?.trim();
+    const current = e.value?.[0] ? withoutCarriedOver(e.value[0]).trim() : undefined;
     if (busyAndNotInterrupting(current)) {
       console.log('onSpeechResults: a request is being answered, dropped');
       return;
@@ -282,6 +285,7 @@ export function registerSpeechHandlers({
         if (isFullAIChatMode) {
           if (newText === lastProcessedRef.current) return;
           console.log('[AIChat] silence timeout reached, sending:', newText);
+          noteSentSpeech(newText);
           await processAIChatTurn(newText);
           return;
         }
@@ -310,6 +314,7 @@ export function registerSpeechHandlers({
       if (isFullAIChatMode) {
         if (newText === lastProcessedRef.current) return;
         console.log('[AIChat] silence timeout reached, sending:', newText);
+        noteSentSpeech(newText);
         await processAIChatTurn(newText);
         return;
       }

@@ -19,5 +19,5 @@ Bundle `viewer.js` with three.js 0.170.0 and put the result in place of the HTML
   turn's answer took up to 16 s instead of 2–4 s.
 - Interior: the deck surface no longer covers the cabin; lit two-tone seats with a rear bench, centre console, dashboard
   displays, inner door panels. The panoramic glass turns see-through while the roof is open.
-- Seats: heater / ventilation per seat and level (1–3), shown as orange → red / light → deep blue.
+- Seats: heater / ventilation per seat and level (1–3), shown as yellow → orange → red / light → deep blue.
 - `snap()` (first state shows at once) and `view()` (fixed camera, for design previews).

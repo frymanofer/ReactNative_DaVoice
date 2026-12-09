@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   Image,
   Keyboard,
   Pressable,
@@ -283,9 +285,10 @@ export default function CarAgentScreen(p: Props) {
         activeOpacity={0.8}
         disabled={!conversationTapEnabled(p.conversationPhase)}
         onPress={p.onTapToTalk}
-        style={[styles.inputRow, styles.voiceHint, p.conversationPhase === 'asleep' && styles.asleep]}>
-        <MicIcon dim={p.conversationPhase === 'asleep'} />
-        <Text style={styles.voiceHintText} numberOfLines={1}>{conversationHint(p.conversationPhase, p.wakePhrase, p.conversation.wakeWord)}</Text>
+        style={[styles.inputRow, styles.voiceHint]}>
+        <WakeWordGlow on={p.conversationPhase === 'asleep'} />
+        <MicIcon />
+        <HintText text={conversationHint(p.conversationPhase, p.wakePhrase, p.conversation.wakeWord)} wakePhrase={p.wakePhrase} />
       </TouchableOpacity>
       {p.onSendText && (
         <View style={styles.devArea}>
@@ -368,6 +371,46 @@ export default function CarAgentScreen(p: Props) {
         </Pressable>
       )}
     </View>
+  );
+}
+
+/** While the agent waits for the wake word, the microphone line pulses (a glowing ring) so it is clear the wake word comes first. */
+function WakeWordGlow({ on }: { on: boolean }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!on) return;
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(a, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(a, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    pulse.start();
+    return () => {
+      pulse.stop();
+      a.setValue(0);
+    };
+  }, [on, a]);
+  if (!on) return null;
+  return <Animated.View pointerEvents="none" style={[styles.wakeGlow, { opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }]} />;
+}
+
+/** The hint, with the quoted wake phrase in bold accent color. */
+function HintText({ text, wakePhrase }: { text: string; wakePhrase: string }) {
+  const quoted = `“${wakePhrase}”`;
+  const at = text.indexOf(quoted);
+  return (
+    <Text style={styles.voiceHintText} numberOfLines={1}>
+      {at < 0 ? (
+        text
+      ) : (
+        <>
+          {text.slice(0, at)}
+          <Text style={styles.wakePhrase}>{quoted}</Text>
+          {text.slice(at + quoted.length)}
+        </>
+      )}
+    </Text>
   );
 }
 
@@ -513,7 +556,18 @@ const styles = themedStyles(() => ({
   sheetTitle: { fontFamily: F.bold, fontSize: 11, letterSpacing: 2, color: C.mint },
   sheetButtons: { flexDirection: 'row', gap: 10, paddingTop: 12 },
   sheetDivider: { height: 1, backgroundColor: C.titanium, marginVertical: 4 },
-  asleep: { borderColor: C.titanium, boxShadow: 'none' },
+  wakeGlow: {
+    position: 'absolute',
+    top: -3,
+    left: -3,
+    right: -3,
+    bottom: -3,
+    borderRadius: 31,
+    borderWidth: 2,
+    borderColor: C.mintLight,
+    boxShadow: `0 0 10px ${primaryTint(0.9)}, 0 0 26px ${primaryTint(0.7)}`,
+  },
+  wakePhrase: { fontFamily: F.bold, color: C.mintLight },
   turnInfo: { fontFamily: F.medium, fontSize: 12, color: C.warning2 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   settingLabel: { fontFamily: F.semibold, fontSize: 14, color: C.text },

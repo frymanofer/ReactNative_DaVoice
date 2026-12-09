@@ -8,6 +8,15 @@ import type { SpeakerScreenProps } from './SpeakerScreen';
 // Same props and actions as the green one.
 const W = 390;
 
+/** The arrow at the end of a call-to-action button. */
+function Chevron({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="m9 6 6 6-6 6" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
+
 export default function SpeakerPurpleBlue({ hasSaved, onUseSaved, onCreate, onSkip, notice }: SpeakerScreenProps) {
   const { width } = useWindowDimensions();
   const d = (v: number) => (v * width) / W;
@@ -40,49 +49,54 @@ export default function SpeakerPurpleBlue({ hasSaved, onUseSaved, onCreate, onSk
 
         <View style={{ paddingTop: d(28), paddingHorizontal: d(24), paddingBottom: d(24), alignItems: 'center', gap: d(8) }}>
           <Text style={[styles.eyebrow, { fontSize: d(11), letterSpacing: d(11) * 0.18 }]}>STEP 3 OF 5</Text>
-          <Text style={[styles.title, { fontSize: d(24), letterSpacing: d(24) * 0.04, lineHeight: d(24) * 1.2 }]}>ANSWER ONLY THE DRIVER?</Text>
-          <Text style={[styles.body, { fontSize: d(14), lineHeight: d(14) * 1.35 }]}>
+          <Text style={[styles.title, { fontSize: d(24), letterSpacing: d(24) * 0.04, lineHeight: d(24) * 1.2 }]}>ISOLATE YOUR VOICE?</Text>
+          <Text style={[styles.subtitle, { fontSize: d(13), lineHeight: d(13) * 1.35 }]}>(No interruption from other speakers)</Text>
+          <Text style={[styles.body, { fontSize: d(14), lineHeight: d(14) * 1.35, marginTop: d(6) }]}>
             A voice signature lets the agent ignore passengers and the radio. It never leaves this phone.
           </Text>
           {!!notice && <Text style={[styles.notice, { fontSize: d(13), marginTop: d(4) }]}>{notice}</Text>}
         </View>
 
-        <View style={{ paddingHorizontal: d(16), gap: d(12) }}>
+        {/* The choice is a call to action: a filled, glowing button with an arrow; "Record it again" is an outlined button. */}
+        <View style={{ paddingHorizontal: d(16), gap: d(14) }}>
           {hasSaved ? (
             <>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onUseSaved} style={[styles.main, { minHeight: d(72), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={onUseSaved} style={[styles.cta, { minHeight: d(72), paddingVertical: d(12), paddingLeft: d(18), paddingRight: d(14), gap: d(14), borderRadius: d(16) }]}>
                 <Svg width={d(26)} height={d(26)} viewBox="0 0 24 24">
-                  <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 12l2 2 4-4" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 12l2 2 4-4" stroke="#FFFFFF" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </Svg>
                 <View style={{ flex: 1, gap: d(3) }}>
-                  <Text style={[styles.option, { fontSize: d(16) }]}>Use my saved signature</Text>
-                  <Text style={[styles.optionSub, { fontSize: d(13) }]}>Recorded on this phone</Text>
+                  <Text style={[styles.ctaText, { fontSize: d(17) }]}>Use my saved signature</Text>
+                  <Text style={[styles.ctaSub, { fontSize: d(13) }]}>Recorded on this phone</Text>
                 </View>
+                <Chevron size={d(22)} />
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.second, { minHeight: d(64), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
-                <Svg width={d(24)} height={d(24)} viewBox="0 0 24 24">
-                  <Path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={onCreate} style={[styles.outline, { minHeight: d(56), paddingHorizontal: d(16), gap: d(10), borderRadius: d(16) }]}>
+                <Svg width={d(20)} height={d(20)} viewBox="0 0 24 24">
+                  <Path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4" stroke="#AFC1FF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </Svg>
-                <Text style={[styles.option, { flex: 1, fontSize: d(16) }]}>Record it again</Text>
+                <Text style={[styles.outlineText, { fontSize: d(16) }]}>Record it again</Text>
               </TouchableOpacity>
             </>
           ) : (
-            <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onCreate} style={[styles.main, { minHeight: d(76), paddingVertical: d(12), paddingHorizontal: d(16), gap: d(14), borderRadius: d(14) }]}>
+            <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={onCreate} style={[styles.cta, { minHeight: d(76), paddingVertical: d(12), paddingLeft: d(18), paddingRight: d(14), gap: d(14), borderRadius: d(16) }]}>
               <Svg width={d(26)} height={d(26)} viewBox="0 0 24 24">
-                <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 11v2M12 9v6M15 10.5v3" stroke="#6E8EF5" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                <Path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6zM9 11v2M12 9v6M15 10.5v3" stroke="#FFFFFF" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </Svg>
-              <View style={{ flex: 1, gap: d(3) }}>
-                <Text style={[styles.option, { fontSize: d(16) }]}>Create my voice signature</Text>
-                <Text style={[styles.optionSub, { fontSize: d(13) }]}>5 short samples · about 15 seconds</Text>
+              <View style={{ flex: 1, gap: d(4) }}>
+                <Text style={[styles.ctaText, { fontSize: d(17) }]}>Create my voice signature</Text>
+                <Text style={[styles.ctaSub, { fontSize: d(13) }]}>5 short samples · about 15 seconds</Text>
+                <Text style={[styles.badge, { fontSize: d(11), paddingVertical: d(3), paddingHorizontal: d(8), borderRadius: d(8), marginTop: d(2) }]}>Recommended</Text>
               </View>
-              <Text style={[styles.badge, { fontSize: d(11), paddingVertical: d(4), paddingHorizontal: d(8), borderRadius: d(8) }]}>Recommended</Text>
+              <Chevron size={d(22)} />
             </TouchableOpacity>
           )}
         </View>
 
-        <View style={{ marginTop: 'auto', paddingTop: d(16), paddingHorizontal: d(16), paddingBottom: d(24) }}>
-          <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={onSkip} style={[styles.skip, { height: d(58), borderRadius: d(14) }]}>
-            <Text style={[styles.skipText, { fontSize: d(16) }]}>Skip — answer anyone</Text>
+        {/* Skipping is the quiet choice: a text button, not a third box. */}
+        <View style={{ marginTop: 'auto', paddingTop: d(16), paddingHorizontal: d(16), paddingBottom: d(20) }}>
+          <TouchableOpacity accessibilityRole="button" activeOpacity={0.6} onPress={onSkip} style={[styles.skip, { minHeight: d(52), borderRadius: d(14) }]}>
+            <Text style={[styles.skipText, { fontSize: d(15) }]}>Skip — answer anyone</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -99,19 +113,35 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: F.bold, color: '#6E8EF5', textAlign: 'center' },
   title: { fontFamily: F.bold, color: '#F9FAFB', textAlign: 'center' },
   body: { fontFamily: F.regular, color: '#A3ADC6', textAlign: 'center' },
+  subtitle: { fontFamily: F.medium, color: '#C7D0E6', textAlign: 'center' },
   notice: { fontFamily: F.medium, color: '#FBBF24', textAlign: 'center' },
-  main: {
+  // the call to action: the same filled blue as the Continue buttons of the other screens
+  cta: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#6E8EF5',
-    experimental_backgroundImage: 'linear-gradient(180deg, rgba(40, 47, 70, 0.9) 0%, rgba(30, 35, 50, 0.9) 100%)',
-    boxShadow: '0 0 12px rgba(76, 111, 224, 0.35)',
+    borderColor: 'rgba(175, 193, 255, 0.55)',
+    experimental_backgroundImage: 'linear-gradient(180deg, #4B6AD6 0%, #344FAA 100%)',
+    boxShadow: '0 8px 24px rgba(52, 79, 170, 0.55), 0 0 18px rgba(110, 142, 245, 0.35)',
   },
-  second: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(76, 111, 224, 0.45)', backgroundColor: 'rgba(30, 35, 50, 0.85)' },
-  option: { fontFamily: F.semibold, color: '#F9FAFB' },
-  optionSub: { fontFamily: F.regular, color: '#D1D5DB' },
-  badge: { fontFamily: F.bold, color: '#6E8EF5', backgroundColor: 'rgba(110, 142, 245, 0.16)', overflow: 'hidden' },
-  skip: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3A4460', backgroundColor: '#1A1F2B' },
-  skipText: { fontFamily: F.semibold, color: '#F9FAFB' },
+  ctaText: { fontFamily: F.bold, color: '#FFFFFF' },
+  ctaSub: { fontFamily: F.regular, color: 'rgba(255, 255, 255, 0.82)' },
+  badge: {
+    alignSelf: 'flex-start',
+    fontFamily: F.bold,
+    color: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    overflow: 'hidden',
+  },
+  outline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#6E8EF5',
+    backgroundColor: 'rgba(110, 142, 245, 0.08)',
+  },
+  outlineText: { fontFamily: F.semibold, color: '#AFC1FF' },
+  skip: { alignItems: 'center', justifyContent: 'center' },
+  skipText: { fontFamily: F.semibold, color: '#A3ADC6', textDecorationLine: 'underline' },
 });

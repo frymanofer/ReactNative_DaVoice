@@ -191,7 +191,7 @@ function showTag(text, anchor, ok) {
 // ---------- animation loop ----------
 const lerp = (a, b, t) => a + (b - a) * t;
 // seat tint per level (1 low, 2 medium, 3 high): a distinct colour per level, so the three are easy to tell apart
-const SEAT_WARM = ['#FDBA74', '#F97316', '#DC2626'].map((c) => new THREE.Color(c));
+const SEAT_WARM = ['#FACC15', '#F97316', '#DC2626'].map((c) => new THREE.Color(c)); // heater: low yellow, medium orange, high red
 const SEAT_COOL = ['#93C5FD', '#3B82F6', '#1D4ED8'].map((c) => new THREE.Color(c));
 const seatTint = (ramp, t) => { const x = Math.min(2, Math.max(0, t * 3 - 1)); const i = Math.min(1, Math.floor(x)); return ramp[i].clone().lerp(ramp[i + 1], x - i); };
 const clock = new THREE.Clock();

@@ -15,6 +15,7 @@ import type { ToolDefinition } from 'react-native-davoice-llm';
 import { toolReply } from 'react-native-davoice-llm';
 import { noteCarSay } from './speechComposer';
 import { groundMediaQuery } from './mediaQuery';
+import { volumeDirection } from './volumeWords';
 
 // what the agent was given this turn (App.tsx): the handlers check copied titles against it
 let lastUserText = '';
@@ -392,7 +393,14 @@ const HANDLERS: Record<string, Handler> = {
         ? L(`The ${enF0} in ${EN_SEAT[st]} is already off.`, `${ptF0} do banco do ${PT_SEAT[st]} já está ${feature === 'ventilation' ? 'desligada' : 'desligado'}.`)
         : L(`The ${enF0} in ${EN_SEAT[st]} is already on ${level}.`, `${ptF0} do banco do ${PT_SEAT[st]} já está no ${PT_LEVEL[level] ?? level}.`));
     }
-    updateCar((s) => ({ ...s, [key]: { ...s[key], [st]: level as Level } }));
+    // A seat heats or cools, not both: turning one on turns the other off (2026-12-09 phone: ventilation high stayed on under the
+    // heater, and the 3D seat showed blue).
+    const other = key === 'seatHeater' ? 'seatVentilation' : 'seatHeater';
+    updateCar((s) => ({
+      ...s,
+      [key]: { ...s[key], [st]: level as Level },
+      ...(level !== 'off' && s[other][st] !== 'off' ? { [other]: { ...s[other], [st]: 'off' as Level } } : {}),
+    }));
     const enF = feature === 'ventilation' ? 'ventilation' : 'heater', ptF = feature === 'ventilation' ? 'a ventilação' : 'o aquecimento';
     return done(L(`${words(st)} seat ${enF} ${level}`, `${feature === 'ventilation' ? 'ventilação' : 'aquecimento'} do banco do ${PT_SEAT[st]} ${PT_LEVEL[level] ?? level}`), {},
       level === 'off'
@@ -445,6 +453,12 @@ const HANDLERS: Record<string, Handler> = {
     const s0 = getCarState();
     let volume = s0.volume;
     let action = asked;
+    // The driver's words win over a reversed up / down (2026-12-09 phone: "The volume is too high..." -> {action: "up"}, 15 -> 18).
+    const said = volumeDirection(lastUserText);
+    if ((action === 'up' || action === 'down') && said && said !== action) {
+      console.log(`[Car] set_volume: "${action}" contradicts the driver's words ("${lastUserText}"): ${said}`);
+      action = said;
+    }
     // A step of the user's own size ("by 5", "2 notches"; 2026-11-18: "raise the volume by two" set the volume to 2):
     //   change = the step (the agent core writes it from the user's words: execution.stepArgument in the tool definitions);
     //   "up" with a level BELOW the current volume, or "down" with one ABOVE it, cannot be a target: it is the step.

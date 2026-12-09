@@ -230,3 +230,34 @@ describe('g12w tool list (carToolsExtra)', () => {
     expect(getCarState().wheelHeater).toBe(false);
   });
 });
+
+describe('a seat heats or cools, not both (2026-12-09 phone)', () => {
+  test('the heater turns the ventilation off, and the other way round; off leaves the other alone', () => {
+    run('set_seat_climate', { seat: 'driver', feature: 'ventilation', level: 'high' });
+    run('set_seat_climate', { seat: 'driver', feature: 'heater', level: 'low' });
+    expect(getCarState().seatHeater.driver).toBe('low');
+    expect(getCarState().seatVentilation.driver).toBe('off');
+    run('set_seat_climate', { seat: 'driver', feature: 'ventilation', level: 'medium' });
+    expect(getCarState().seatHeater.driver).toBe('off');
+    expect(getCarState().seatVentilation.driver).toBe('medium');
+    run('set_seat_climate', { seat: 'passenger', feature: 'heater', level: 'high' });
+    run('set_seat_climate', { seat: 'driver', feature: 'heater', level: 'off' });
+    expect(getCarState().seatVentilation.driver).toBe('medium');
+    expect(getCarState().seatHeater.passenger).toBe('high');
+  });
+});
+
+describe('volume up / down follows the driver\'s words (2026-12-09 phone: "The volume is too high..." -> up)', () => {
+  const { noteCarUserText } = require('../src/car/carTools');
+  afterEach(() => noteCarUserText(''));
+  test('a reversed direction is corrected; a matching one or no clear words keep the model\'s', () => {
+    noteCarUserText('The volume is too high...');
+    expect(say('set_volume', { action: 'up' })).toBe('I turned the volume down to 9.');
+    noteCarUserText('I can\'t hear it');
+    expect(say('set_volume', { action: 'down' })).toBe('I turned the volume up to 12.');
+    noteCarUserText('Change the volume');
+    expect(say('set_volume', { action: 'up' })).toBe('I turned the volume up to 15.');
+    noteCarUserText('O volume está muito alto');
+    expect(say('set_volume', { action: 'up', change: 5 })).toBe('I turned the volume down to 10.');
+  });
+});

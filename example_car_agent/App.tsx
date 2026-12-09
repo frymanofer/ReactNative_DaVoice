@@ -1466,12 +1466,12 @@ function App(): React.JSX.Element {
 
   const processAIChatTurn = async (rawText: string) => {
     const wakePrefix = pendingWakeWordPrefixRef.current;
-    // The wake-word mode (src/conversation): a transcript led by the wake phrase (pre-fetched audio) goes on without it.
-    const dropWake =
-      typeof wakePrefix === 'string' &&
-      wakePrefix.length > 0 &&
-      (AI_CHAT_STRIP_WAKE_WORD_PREFIX || conversationSettingsRef.current.wakeWord);
-    const sanitizedInput = dropWake ? dropWakePhrase(rawText, wakePrefix) : rawText;
+    const hasWakePrefix = typeof wakePrefix === 'string' && wakePrefix.length > 0;
+    // The wake-word mode (src/conversation): a transcript led by the wake phrase (pre-fetched audio) goes on without it. Also without
+    // a wake-word event: an answer in the follow-up window can start with the wake phrase too (2026-12-09 phone: "Hey Dawn, Voice heat
+    // the driver's seat to low?" after "Could you say it again?" went to the model whole).
+    const dropWake = AI_CHAT_STRIP_WAKE_WORD_PREFIX || conversationSettingsRef.current.wakeWord;
+    const sanitizedInput = dropWake ? dropWakePhrase(rawText, hasWakePrefix ? wakePrefix : wakeWords.split(', ')[0]) : rawText;
     if (dropWake && !sanitizedInput) return; // only the wake phrase so far: the next words complete the request
     pendingWakeWordPrefixRef.current = null;
     // "Said the temperature to 23" (speech recognition's "Set"): read as the command it is (src/aichat/fragments.ts)
