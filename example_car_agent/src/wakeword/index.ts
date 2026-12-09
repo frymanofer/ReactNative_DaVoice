@@ -7,6 +7,7 @@ import type { AudioRoutingConfig, KeyWordRNBridgeInstance } from 'react-native-w
 import type { AppModeChoice } from '../appflow';
 import { ensureMicPermission } from '../initialization';
 import { armKeepAlive } from './keepAlive';
+import { explainNotificationPermission } from '../redesign/NotificationExplainer';
 
 //
 //
@@ -346,19 +347,6 @@ export async function startWakewordDetection({
 // foreground service runs (a notification shows it). The wake word library's service is started once, here, while the app is in
 // the foreground with the microphone permission (Android only allows it then); "Hey DaVoice" then works after Home and with the
 // screen off. iOS: nothing to do here (the "audio" background mode). Never stopped by the app: stopping it also stops detection.
-/** Why the app asks for notifications (shown before Android's prompt; resolves when the user taps Continue). Same text in the
- * Flutter car agent (lib/main.dart, notificationPermissionReason). */
-export const NOTIFICATION_PERMISSION_REASON =
-  'While the app listens for “Hey DaVoice” in the background, Android shows a notification that the microphone is on. Allow notifications so you can see it.';
-function explainNotifications(): Promise<void> {
-  return new Promise((resolve) => {
-    Alert.alert('Notifications', NOTIFICATION_PERMISSION_REASON, [{ text: 'Continue', onPress: () => resolve() }], {
-      cancelable: true,
-      onDismiss: () => resolve(),
-    });
-  });
-}
-
 let backgroundListeningStarted = false;
 async function startBackgroundListening(instance: KeyWordRNBridgeInstance) {
   if (Platform.OS !== 'android' || backgroundListeningStarted) return;
@@ -368,7 +356,7 @@ async function startBackgroundListening(instance: KeyWordRNBridgeInstance) {
     if (Number(Platform.Version) >= 33) {
       const granted = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS).catch(() => false);
       if (!granted) {
-        await explainNotifications();
+        await explainNotificationPermission();
         await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS).catch(() => undefined);
       }
     }

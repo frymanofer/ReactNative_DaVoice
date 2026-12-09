@@ -61,6 +61,7 @@ import {
 } from './src/conversation/settings';
 import { loadConversationSettings, saveConversationSettings } from './src/conversation/store';
 import { dropWakePhrase } from './src/conversation/wakePhrase';
+import NotificationExplainerHost from './src/redesign/NotificationExplainer';
 import {
   APP_LANGUAGES,
   AppLanguage,
@@ -4485,4 +4486,14 @@ const styles = StyleSheet.create({
   },
 });
 
-export default App;
+/** The app with the cards that can show over any screen (the notification permission card). */
+function AppWithOverlays(): React.JSX.Element {
+  return (
+    <>
+      <App />
+      <NotificationExplainerHost />
+    </>
+  );
+}
+
+export default AppWithOverlays;
