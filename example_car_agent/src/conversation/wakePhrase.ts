@@ -18,6 +18,9 @@ const SOUNDS_LIKE: Record<string, string[][]> = {
     // Android STT on the pre-fetched wake word (2026-12-08 S20: "Boys, can you open all the doors please?"). Not "you": a request
     // can start with it.
     ['boys'], ['boy'],
+    // 2026-12-09 S20 (Flutter, 1 s pre-fetch): "Hey Dawn, Voice open ...", "Hey Dar, Voice open ...", "Hey, dog boys set the fan.", "Hey, John boys close the trunk?": any short word starting with
+    // "d" or "j" before "voice" (or "boys"), not do / did / does / don't / just (a form word starting with "~" is a pattern for one word).
+    ['~^(d(?!o$|id$|oes$|ont$)|j(?!ust$))[a-z]{0,3}$', '~^(voice|voices|boys|boy)$'],
   ],
 };
 /** A first word that counts alone ("Hey, open the window"); "a" or "ok" only count in front of the next word of the phrase. */
@@ -26,6 +29,9 @@ const ALONE: Record<string, string[]> = { hey: ['hey', 'hi', 'hay', 'hei'], hell
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const forms = (phraseWord: string): string[][] => SOUNDS_LIKE[phraseWord] ?? [[phraseWord]];
 const alone = (word: string, phraseWord: string) => (ALONE[phraseWord] ?? [phraseWord]).includes(norm(word));
+/** A transcript word against a form word: the same word, or "~pattern" (a regular expression for the whole word). */
+const fits = (word: string | undefined, formWord: string) =>
+  word !== undefined && (formWord.startsWith('~') ? new RegExp(formWord.slice(1)).test(word) : word === formWord);
 
 /**
  * The transcript without the wake phrase that leads it, so the model never gets it: "Hey DaVoice, open the window" -> "open the
@@ -54,7 +60,7 @@ function matchFrom(words: string[], phrase: string[], from: number, at = 0): num
   if (from === phrase.length) return at;
   let best = -1;
   for (const form of forms(phrase[from])) {
-    if (form.every((w, i) => words[at + i] === w)) best = Math.max(best, matchFrom(words, phrase, from + 1, at + form.length));
+    if (form.every((w, i) => fits(words[at + i], w))) best = Math.max(best, matchFrom(words, phrase, from + 1, at + form.length));
   }
   return best;
 }

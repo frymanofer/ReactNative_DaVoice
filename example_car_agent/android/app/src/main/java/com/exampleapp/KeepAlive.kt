@@ -23,6 +23,9 @@ class KeepAliveService : HeadlessJsTaskService() {
   // The user swiped the app away from Recents: close it for real (microphone, wake word, notification), not keep listening.
   override fun onTaskRemoved(rootIntent: Intent?) {
     super.onTaskRemoved(rootIntent)
+    // stopped first: a service still started when its process ends is restarted by Android as a crashed one (2026-12-09 S20: the
+    // process came back 18 s after the swipe, running this headless task in the background)
+    stopSelf()
     android.os.Process.killProcess(android.os.Process.myPid())
   }
 

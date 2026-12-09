@@ -40,10 +40,13 @@ const EN_AND_DO = /\b(?:set it|turn it|make it|put it|change it|lock it|close it
 const PT_AND_DO = /\b(?:coloca|poe|bota|muda|aumenta|abaixa|abre|fecha|tranca|destranca|liga|desliga|toca|esquenta|refresca)\b/;
 /** Polite requests are requests ("Can you open the window?"): not questions about the state. */
 const EN_REQUEST = /^(?:can|could|would|will) you (?!check|tell me|see)|^would you mind|^please\b/;
+/** A command starts with its verb; Android's recognizer often ends one with "?" ("Open the driver window?", 2026-12-09 S20): still a
+ * request, not a question about the state. */
+const EN_COMMAND = /^(?:open|close|shut|lock|unlock|turn|switch|set|put|make|raise|lower|roll|start|stop|play|pause|leave|keep|crack|heat|cool|warm|increase|decrease|activate|deactivate|enable|disable|navigate|take me|drive|mute|unmute|skip)\b/;
 
 function isQuestion(raw: string, f: string, lang: Lang): boolean {
   const t = f.replace(FILLER, '');
-  if (lang === 'en') return !EN_REQUEST.test(t) && (EN_Q.test(t) || /\?\s*$/.test(raw));
+  if (lang === 'en') return !EN_REQUEST.test(t) && (EN_Q.test(t) || (/\?\s*$/.test(raw) && !EN_COMMAND.test(t)));
   // pt: a command starts with its verb ("Fecha o vidro", "Deixa o vidro aberto"), a question with a question word or the thing itself
   return PT_Q.test(t) || (/\?\s*$/.test(raw) && !/^(?:abre|fecha|tranca|destranca|liga|desliga|deixa|coloca|poe|bota|aumenta|abaixa|esquenta|refresca|pode|voce pode|vc pode|da pra)\b/.test(t));
 }

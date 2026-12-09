@@ -250,6 +250,13 @@ describe('wake phrase: Android STT misreadings', () => {
     ['Hide the car keys', 'Hide the car keys'],
     ['Take me home', 'Take me home'],
     ['Lower the voice volume', 'Lower the voice volume'],
+    ['Hey Dawn, Voice open the driver window?', 'open the driver window?'],
+    ['Hey Dar, Voice open the driver window?', 'open the driver window?'],
+    ['Hey Don voice lock the car', 'lock the car'],
+    ['Hey, dog boys set the fan.', 'set the fan.'],
+    ['Hey, John boys close the trunk?', 'close the trunk?'],
+    ['Just voice the message', 'Just voice the message'],
+    ['Hey, do voice notes work?', 'do voice notes work?'],
   ])('"%s" -> "%s"', (text, out) => {
     expect(dropWakePhrase(text, 'Hey Davoice')).toBe(out);
   });

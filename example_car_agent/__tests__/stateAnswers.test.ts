@@ -38,7 +38,7 @@ test('every conversation of the shared fixture', () => {
 
 test('safety: a question never becomes a request by itself, and a request is never answered as a question', () => {
   const s = carWith({});
-  for (const u of ['Lock the car', 'Close the windows', 'Open the sunroof', 'Can you lock the car?', 'Tranca o carro', 'Fecha os vidros', 'Abre o teto solar']) {
+  for (const u of ['Lock the car', 'Close the windows', 'Open the sunroof', 'Can you lock the car?', 'Open the driver window?', 'Lock the car?', 'Turn on the heated seats?', 'Tranca o carro', 'Fecha os vidros', 'Abre o teto solar']) {
     expect(answerCarQuestion(u, u.match(/^[A-Z][a-z]+ (o|os|a|as) /) ? 'pt-BR' : 'en', s)).toBeNull();
   }
   // nothing pending: a yes is passed on as it is (the agent core decides)
