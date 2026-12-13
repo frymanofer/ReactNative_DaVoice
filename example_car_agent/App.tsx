@@ -108,7 +108,7 @@ import { beginCarTurn, carAck, carTurnActions, composeCarSpeech, pendingOfferCal
 import { carTurnInput, noteCarReply, noteCarSpoken } from './src/car/followUp';
 import { answerWeather, detectWeatherQuestion, weatherFiller, type WeatherAsk } from './src/car/weather';
 
-/** How long a car request may take before the car says "Checking this, a moment please." (Otto's "Entendido."). */
+/** How long a car request may take before the car says a short filler ("Checking this.", "Let me check.") (Otto's "Entendido."). */
 const CAR_ACK_AFTER_MS = 1200;
 /** The same words this soon after the microphone came back are dropped as the recognizer's repeat (ms). */
 const SAME_WORDS_ECHO_MS = 1500;
@@ -1638,7 +1638,7 @@ function App(): React.JSX.Element {
         appComposedSentencesRef.current = new Set();
         let heldSpeech = '';
         const composeSpeech = currentLocalDemo() === 'car';
-        // Like VW's Otto ("Entendido."): a request that takes a moment gets a short "Checking this, a moment please." so the driver is not left in silence.
+        // Like VW's Otto ("Entendido."): a request that takes a moment gets a short filler ("Checking this.", "Give me a second.") so the driver is not left in silence.
         // Nothing is said when anything else was said first (a reply, a filler) or the request ended (ignored speech ends at once).
         let acked = false;
         let saidFiller = false;

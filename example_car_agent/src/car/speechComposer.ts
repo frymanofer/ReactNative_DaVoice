@@ -64,8 +64,8 @@ const FRIENDLY_OPENERS: Record<'en' | 'pt', string[]> = {
 // pt-BR wording (2026-11-22, temporary until the pt-BR voice model is fixed): the speech library speaks one sentence at a time and the
 // pt-BR model drops or garbles short sentences said alone ("Claro!", "Tranquei o carro."). Every pt sentence here was synthesized 5
 // times with the app's model and voice and understood 5/5 by speech-to-text; keep new ones at about six words and test them the same way.
-/** What the car says while a request takes a moment (Otto's "Entendido."). */
-const ACKS: Record<'en' | 'pt', string[]> = { en: ['Checking this, a moment please.', 'Let me check, one moment.', 'One moment, please.'], pt: ['Estou verificando, só um instante, por favor.', 'Um momento, por favor, estou verificando.', 'Estou conferindo, só um momento, por favor.'] };
+/** What the car says while a request takes a moment (Otto's "Entendido."). English kept short (2026-12-13 user: the filler was too long). */
+const ACKS: Record<'en' | 'pt', string[]> = { en: ['Checking this.', 'A moment, please.', 'Let me check.', 'Give me a second.'], pt: ['Estou verificando, só um instante, por favor.', 'Um momento, por favor, estou verificando.', 'Estou conferindo, só um momento, por favor.'] };
 let ackVariant = 0;
 /** A short acknowledgement for a request that takes a moment, or null (Basic languages keep their own flow). */
 export function carAck(language: string): string | null {
@@ -263,7 +263,7 @@ function merged(run: CarTurnAction[], pt: boolean, friendly: boolean, driving = 
 }
 
 /** One action that ran, said with ONE friendly phrase (2026-11-25: opener + sentence + closing line made every reply long): every other
- * time its closing line when it has one, else a warm opener (none when the car already said "Checking this, a moment please."). */
+ * time its closing line when it has one, else a warm opener (none when the car already said "Checking this." or another filler). */
 function friendlyOne(a: CarTurnAction, lang: 'en' | 'pt', acked: boolean, driving = false): string {
   const v = variant++;
   const tail = v % 2 === 0 ? friendlyTail(a, lang, driving) : null;

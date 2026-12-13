@@ -67,7 +67,7 @@ describe('a friendlier voice (2026-11-21, "more like Otto")', () => {
       'Deixei mais quente: subi o ar dois graus e liguei o aquecimento do banco no médio.', 'pt-BR'))
       .toBe('Deixei mais quente: subi o ar dois graus e liguei o aquecimento do banco no médio. Já já o carro fica mais quentinho.');
   });
-  it('after "Checking this, a moment please." there is no second opener', () => {
+  it('after a filler ("Checking this.") there is no second opener', () => {
     expect(run([['navigate_to', 'Navigating to home: about 24 minutes, 18 km.']], 'Navigating to home: about 24 minutes, 18 km.', 'en', true))
       .toBe("Navigating home: about 24 minutes, 18 km. Let's go!");
   });
@@ -87,7 +87,8 @@ describe('a friendlier voice (2026-11-21, "more like Otto")', () => {
 describe('acknowledgement while a request takes a moment', () => {
   it('rotates; tuned languages only', () => {
     resetSpeechVariant();
-    expect([carAck('en'), carAck('en'), carAck('pt-BR')]).toEqual(['Checking this, a moment please.', 'Let me check, one moment.', 'Estou conferindo, só um momento, por favor.']);
+    expect([carAck('en'), carAck('en'), carAck('en'), carAck('en'), carAck('en')]).toEqual(['Checking this.', 'A moment, please.', 'Let me check.', 'Give me a second.', 'Checking this.']);
+    expect(carAck('pt-BR')).toBe('Estou conferindo, só um momento, por favor.'); // one counter for both languages
     expect(carAck('de')).toBeNull();
   });
 });

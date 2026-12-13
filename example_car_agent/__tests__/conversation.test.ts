@@ -267,3 +267,22 @@ describe('wake phrase (conversation_wake_phrase.json)', () => {
     expect(dropWakePhrase(c.text, c.phrase)).toBe(c.out);
   });
 });
+
+// 2026-12-13: the bias list steers the recognizer toward a few misheard wake phrases ("Hey the voice", "Ei da voz") that are
+// stripped here, so its mistakes stay in a set we handle. Every wake line at the top of each list must be stripped.
+describe('STT bias list wake phrases are stripped', () => {
+  const fs = require('fs');
+  const path = require('path');
+  for (const [file, request] of [['words_flattened.txt', 'open the window'], ['words_flattened.pt-BR.txt', 'abre a janela']]) {
+    const lines: string[] = fs.readFileSync(path.join(__dirname, '../assets/stt_bias_conf', file), 'utf8').split('\n');
+    const wake = lines.slice(0, lines.findIndex((l) => !/(voice|voz|vóis)/i.test(l)));
+    test(`${file}: ${wake.length} wake lines`, () => {
+      expect(wake.length).toBeGreaterThanOrEqual(4);
+      for (const line of wake) {
+        const phrase = /^hello/i.test(line) ? 'Hello DaVoice' : 'Hey DaVoice';
+        expect([line, dropWakePhrase(line, phrase)]).toEqual([line, '']);
+        expect([line, dropWakePhrase(`${line} ${request}`, phrase)]).toEqual([line, request]);
+      }
+    });
+  }
+});

@@ -243,5 +243,155 @@
     "text": "Hello voice",
     "phrase": "Hello Davoice",
     "out": ""
+  },
+  {
+    "text": "Hey device, Heat the driver's seat too low.",
+    "phrase": "Hey DaVoice",
+    "out": "Heat the driver's seat too low."
+  },
+  {
+    "text": "Hey Dawn, Voice.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "They divorce Purple banana the window, maybe?",
+    "phrase": "Hey DaVoice",
+    "out": "Purple banana the window, maybe?"
+  },
+  {
+    "text": "Age of voice.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "Age of voice. Turn on the ambient light...",
+    "phrase": "Hey DaVoice",
+    "out": "Turn on the ambient light..."
+  },
+  {
+    "text": "Change your voice. Heat the driver's seat to low...",
+    "phrase": "Hey DaVoice",
+    "out": "Heat the driver's seat to low..."
+  },
+  {
+    "text": "Hey DaVoice, change your voice. Lock the car",
+    "phrase": "Hey DaVoice",
+    "out": "change your voice. Lock the car"
+  },
+  {
+    "text": "Change your voice to Kate",
+    "phrase": "Hey DaVoice",
+    "out": "Change your voice to Kate"
+  },
+  {
+    "text": "Your voice is too loud",
+    "phrase": "Hey DaVoice",
+    "out": "Your voice is too loud"
+  },
+  {
+    "text": "They are blocking the road",
+    "phrase": "Hey DaVoice",
+    "out": "They are blocking the road"
+  },
+  {
+    "text": "The age of the car",
+    "phrase": "Hey DaVoice",
+    "out": "The age of the car"
+  },
+  {
+    "text": "Device, open the window",
+    "phrase": "Hey DaVoice",
+    "out": "open the window"
+  },
+  {
+    "text": "Change your voice.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "Have a voice.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "Have a voice, turn on the AC.",
+    "phrase": "Hey DaVoice",
+    "out": "turn on the AC."
+  },
+  {
+    "text": "Have a voice. Open the sunroof",
+    "phrase": "Hey DaVoice",
+    "out": "Open the sunroof"
+  },
+  {
+    "text": "Have a voice message sent",
+    "phrase": "Hey DaVoice",
+    "out": "Have a voice message sent"
+  },
+  {
+    "text": "I have a voice message",
+    "phrase": "Hey DaVoice",
+    "out": "I have a voice message"
+  },
+  {
+    "text": "Hey the voice, open the window.",
+    "phrase": "Hey DaVoice",
+    "out": "open the window."
+  },
+  {
+    "text": "Ei da voz, abre a janela.",
+    "phrase": "Hey DaVoice",
+    "out": "abre a janela."
+  },
+  {
+    "text": "Rei da voz. Liga o ar-condicionado",
+    "phrase": "Hey DaVoice",
+    "out": "Liga o ar-condicionado"
+  },
+  {
+    "text": "Hey, dá voz, fecha o porta-malas",
+    "phrase": "Hey DaVoice",
+    "out": "fecha o porta-malas"
+  },
+  {
+    "text": "Ei devóis, aumenta o volume",
+    "phrase": "Hey DaVoice",
+    "out": "aumenta o volume"
+  },
+  {
+    "text": "Hey Davi, trava as portas",
+    "phrase": "Hey DaVoice",
+    "out": "trava as portas"
+  },
+  {
+    "text": "Ei de voz.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "Ei, abre o teto solar",
+    "phrase": "Hey DaVoice",
+    "out": "abre o teto solar"
+  },
+  {
+    "text": "Voz mais alta",
+    "phrase": "Hey DaVoice",
+    "out": "Voz mais alta"
+  },
+  {
+    "text": "Eu quero ouvir música",
+    "phrase": "Hey DaVoice",
+    "out": "Eu quero ouvir música"
+  },
+  {
+    "text": "E aumenta o volume",
+    "phrase": "Hey DaVoice",
+    "out": "E aumenta o volume"
+  },
+  {
+    "text": "Muda a voz para Kate",
+    "phrase": "Hey DaVoice",
+    "out": "Muda a voz para Kate"
   }
 ]
