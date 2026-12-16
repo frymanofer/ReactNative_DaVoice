@@ -393,5 +393,40 @@
     "text": "Muda a voz para Kate",
     "phrase": "Hey DaVoice",
     "out": "Muda a voz para Kate"
+  },
+  {
+    "text": "Eight of voice. Can you open the sunroof?",
+    "phrase": "Hey DaVoice",
+    "out": "Can you open the sunroof?"
+  },
+  {
+    "text": "Eight of voice, lock the car",
+    "phrase": "Hey DaVoice",
+    "out": "lock the car"
+  },
+  {
+    "text": "Eight of voice.",
+    "phrase": "Hey DaVoice",
+    "out": ""
+  },
+  {
+    "text": "8 of voice. Turn on the AC",
+    "phrase": "Hey DaVoice",
+    "out": "Turn on the AC"
+  },
+  {
+    "text": "Eight degrees warmer",
+    "phrase": "Hey DaVoice",
+    "out": "Eight degrees warmer"
+  },
+  {
+    "text": "8 on the fan please",
+    "phrase": "Hey DaVoice",
+    "out": "8 on the fan please"
+  },
+  {
+    "text": "Eight of the windows are open",
+    "phrase": "Hey DaVoice",
+    "out": "Eight of the windows are open"
   }
 ]

@@ -31,6 +31,8 @@ const SOUNDS_LIKE: Record<string, string[][]> = {
     ['device'], ['divorce'], ['age', 'of', 'voice'], ['change', 'your', 'voice', '.'],
     // 2026-12-13 S20: "Have a voice" (pause after it, first only, like "Change your voice").
     ['have', 'a', 'voice', '.'],
+    // 2026-12-15 S20: "Eight of voice. Can you open the sunroof?" ("Age of voice" with another first word; also written "8").
+    ['eight', 'of', 'voice'], ['8', 'of', 'voice'],
     // Portuguese STT (pt-BR) on "DaVoice" (2026-12-13, expected spellings, not yet seen on a phone): "Ei da voz", "Rei da voz",
     // "Hey, dá voz", "Ei devóis", "Hey Davi". Not "voz" alone: "Voz mais alta" can be a request.
     ['da', 'voz'], ['de', 'voz'], ['dá', 'voz'], ['di', 'voz'], ['davoz'], ['devoz'],
