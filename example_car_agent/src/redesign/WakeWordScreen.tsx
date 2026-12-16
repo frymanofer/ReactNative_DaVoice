@@ -23,8 +23,6 @@ export type WakeWordScreenProps = {
   language: string;
   driverOnly: boolean;
   onSkipNarration?: () => void;
-  /** Starts the conversation as if the wake word was heard (2026-12-01: a button for whoever can't or won't say it, e.g. a Play reviewer). */
-  onSimulateWakeWord?: () => void;
   onShareRecordings: () => void;
   session?: Session | null;
 };
@@ -158,9 +156,6 @@ function WakeWordGreen(p: WakeWordScreenProps) {
         {p.session?.onContinue && <SecondaryButton style={{ flex: 2 }} label="Continue" onPress={p.session.onContinue} />}
         {!p.session && p.onSkipNarration && (
           <SecondaryButton style={{ flex: 1 }} label="Skip narration" onPress={p.onSkipNarration} />
-        )}
-        {!p.session && !p.onSkipNarration && p.listening && p.onSimulateWakeWord && (
-          <SecondaryButton style={{ flex: 1 }} label="Start without the wake word" onPress={p.onSimulateWakeWord} />
         )}
       </View>
     </View>

@@ -2200,7 +2200,7 @@ function App(): React.JSX.Element {
       setAiChatResponse('');
       await enterFullAIChatMode();
     };
-    devWakeWordRef.current = () => keywordCallback(modelName.replace(/\.(dm|onnx)$/, ''));   // the wake word screen's "Start without the wake word"
+    devWakeWordRef.current = () => keywordCallback(modelName.replace(/\.(dm|onnx)$/, ''));   // the DEV in-app script's simulated wake word (runDevInAppScript)
 
     const updateVoiceProps = async () => {
       const inst = myInstanceRef.current;
@@ -3461,8 +3461,6 @@ function App(): React.JSX.Element {
       language={languageEntry ? languageEntry.label.split(' (')[0] : appLanguageRef.current ?? ''}
       driverOnly={!!enrollmentJsonRef.current}
       onSkipNarration={!skipNarration ? handleSkipNarration : undefined}
-      // 2026-12-01: also in release builds ("Start without the wake word"): the same path as a heard wake word, for whoever can't say it
-      onSimulateWakeWord={() => { void devWakeWordRef.current?.(); }}
       onShareRecordings={shareLatestRecordings}
       session={
         shouldShowSpeechSessionCard
